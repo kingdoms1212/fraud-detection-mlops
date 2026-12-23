@@ -138,7 +138,7 @@ def create_app(*, store=None, scorer=None, admin_sessions=None, retraining=None)
         else:
             scorer = MLflowScorer(
                 os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"),
-                Path(os.getenv("FRAUDOPS_MODEL_ARTIFACTS", "ml/artifacts/models")),
+                Path(os.getenv("FRAUDOPS_MODEL_ARTIFACTS", "pipelines/training/artifacts/models")),
                 timeout=float(os.getenv("FRAUDOPS_MODEL_TIMEOUT_SECONDS", "3")),
             )
 

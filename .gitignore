@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# 테스트·실험이 만드는 로컬 MLflow 기록
+/mlruns/
+/mlflow.db

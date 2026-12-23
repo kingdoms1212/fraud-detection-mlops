@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fraud-core"
+version = "1.0.0"
+description = "학습·재학습·서빙 공용 규칙: 전처리, 점수 정책, 평가·승인, 예측기"
+requires-python = ">=3.12"
+# 버전은 requirements/ml.txt 한 곳에서 고정한다
+dependencies = ["numpy", "pandas", "scikit-learn"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

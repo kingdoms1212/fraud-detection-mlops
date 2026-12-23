@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  serving:
+    name: 백엔드·최초 학습 (Python 3.13)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: pip install -r requirements/backend.txt -r requirements/training.txt -r requirements/dev.txt -e packages/fraud_core
+      - run: ruff check .
+      - run: pytest -q tests/fraud_core tests/backend tests/contract tests/pipelines/test_initial_training.py
+
+  retraining:
+    name: 재학습·드리프트 (Python 3.12, Airflow 3.1.8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: pip install -r requirements/torch.txt --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements/airflow.txt -r requirements/dev.txt -e packages/fraud_core
+      - run: pytest -q tests/fraud_core tests/pipelines
+      - name: 후보 등록까지 합성 데이터로 실행
+        run: python -m tests.pipelines.registry_smoke --output registry-smoke.json
+
+  frontend:
+    name: 프론트
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+  images:
+    name: 이미지 빌드 확인
+    needs: [serving, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/docker/backend.Dockerfile -t fraudops-backend:ci .
+      - run: docker run --rm fraudops-backend:ci python -c "import backend.main, fraud_core.serving.predictor"
+      - run: docker build -f deploy/docker/frontend.Dockerfile -t fraudops-frontend:ci .

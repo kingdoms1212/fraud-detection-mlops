@@ -1,0 +1,6 @@
+# 재학습·드리프트 DAG (Python 3.12). CPU PyTorch 는 deploy/docker/airflow-base.Dockerfile 에서 먼저 설치한다.
+-r ml.txt
+apache-airflow==3.1.8
+PyMySQL[rsa]==1.2.4
+joblib==1.6.0
+filelock==3.32.7

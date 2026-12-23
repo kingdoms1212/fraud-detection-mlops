@@ -1,0 +1,3 @@
+# 최초 학습·실험
+-r ml.txt
+matplotlib==3.11.2

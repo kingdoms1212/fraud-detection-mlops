@@ -59,7 +59,7 @@ class MLflowScorer:
         self.registry_worker.shutdown(wait=False, cancel_futures=True)
 
     def load(self):
-        from ml.serving.predictor import FraudPredictor
+        from fraud_core.serving.predictor import FraudPredictor
 
         if self.pinned_version is not None:
             version = self.pinned_version
@@ -133,7 +133,7 @@ class MLflowScorer:
                 LOGGER.warning("model_load_failed version=%s error_type=%s", self.version, type(error).__name__)
                 return Score(None, self.version, "MODEL_LOAD_FAILED")
         try:
-            from ml.serving.predictor import to_frame
+            from fraud_core.serving.predictor import to_frame
 
             frame = to_frame([{**features, "TransactionAmt": float(amount)}], self.predictor.schema)
             inputs = self.predictor.fb.transform(frame)
