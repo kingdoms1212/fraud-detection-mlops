@@ -1,6 +1,6 @@
 from secrets import token_hex
 
-from backend.admin_sessions import LOGIN_ATTEMPTS, LOGIN_WINDOW_SECONDS, MAX_SESSIONS, SESSION_SECONDS
+from backend.features.admin_auth.sessions import LOGIN_ATTEMPTS, LOGIN_WINDOW_SECONDS, MAX_SESSIONS, SESSION_SECONDS
 
 
 RECORD_ATTEMPT = """

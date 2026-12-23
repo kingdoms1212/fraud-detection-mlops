@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import pytest
 
 from backend import smtp_mail
-from backend.email_otp import EmailOTP
+from backend.features.payments.auth.email_otp import EmailOTP
 
 
 @pytest.fixture
@@ -55,13 +55,13 @@ def test_send_mail_rejects_missing_configuration_before_connecting(monkeypatch, 
 
 
 def test_checkout_deliver_keeps_otp_message(monkeypatch):
-    from backend import email_otp
+    from backend.features.payments.auth import email_otp
 
     monkeypatch.setenv("FRAUDOPS_EMAIL_DEMO_TOKEN", "t" * 32)
     monkeypatch.setenv("FRAUDOPS_EMAIL_DEMO_ADDRESS", "checkout@example.test")
     send = Mock()
     monkeypatch.setattr(email_otp, "send_mail", send)
-    EmailOTP(store=None)._deliver(42, "123456")
+    EmailOTP(flow=None)._deliver(42, "123456")
     send.assert_called_once_with(
         to="checkout@example.test", subject="FraudOps 결제 인증번호",
         body="거래 42의 인증번호는 123456입니다. 결제 화면의 남은 시간 안에 입력하세요.",

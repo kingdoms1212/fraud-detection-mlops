@@ -5,10 +5,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
-from backend.admin_sessions import AdminSessions, COOKIE_NAME
+from backend.features.admin_auth.sessions import AdminSessions, COOKIE_NAME
 from backend.main import create_app
-from backend.scoring import DemoScorer, MLflowScorer
-from backend.storage import Store, schema
+from backend.features.scoring.scorer import DemoScorer, MLflowScorer
+from backend.core.database import Database
+from backend.core.tables import schema
 
 
 ORIGIN = "http://192.168.0.34:8000"
@@ -23,7 +24,7 @@ def client(monkeypatch):
     schema.create_all(engine)
     sessions = AdminSessions(CREDENTIALS["username"], CREDENTIALS["password"],
                              origins={ORIGIN}, secure_cookie=False)
-    app = create_app(store=Store(engine), scorer=DemoScorer(), admin_sessions=sessions)
+    app = create_app(database=Database(engine), scorer=DemoScorer(), admin_sessions=sessions)
     with TestClient(app, base_url=ORIGIN) as http:
         yield http
 
@@ -72,7 +73,7 @@ def test_current_model_reports_the_loaded_version_independently_of_the_registry(
         return versions[alias]
 
     monkeypatch.setattr(scorer, "_registry_version", registry_version)
-    app = create_app(store=Store(create_engine("sqlite://")), scorer=scorer)
+    app = create_app(database=Database(create_engine("sqlite://")), scorer=scorer)
     headers = {"X-API-Key": "model-test-key"}
     path = "/admin/models/current"
     with TestClient(app) as http:

@@ -5,12 +5,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
-from backend.admin_sessions import AdminSessions
+from backend.features.admin_auth.sessions import AdminSessions
 from backend.main import create_app
-from backend.model_rollout import TransitionRequest, history, next_transition, record, submit
-from backend.model_rollout_worker import Deployment, ReleaseError, advance
-from backend.scoring import DemoScorer
-from backend.storage import Store, schema
+from backend.features.model_rollout.service import TransitionRequest, history, next_transition, record, submit
+from backend.features.model_rollout.worker import Deployment, ReleaseError, advance
+from backend.features.scoring.scorer import DemoScorer
+from backend.core.database import Database
+from backend.core.tables import schema
 
 
 class ServingFixture:
@@ -63,7 +64,7 @@ def engine():
 def test_api_authenticates_and_records_an_idempotent_request(engine, monkeypatch):
     monkeypatch.setenv("FRAUDOPS_MODEL_ROLLOUT_ENABLED", "1")
     sessions = AdminSessions("operator", "fixture-password", origins={"http://testserver"}, secure_cookie=False)
-    app = create_app(store=Store(engine), scorer=DemoScorer(), admin_sessions=sessions)
+    app = create_app(database=Database(engine), scorer=DemoScorer(), admin_sessions=sessions)
     path = "/admin/models/transitions"
     headers = {"Idempotency-Key": "a" * 32}
     body = {"action": "promote", "expected_version": "1", "target_version": "2", "reason": "검증 완료"}
@@ -155,7 +156,7 @@ def test_deployment_checks_the_version_on_every_ready_endpoint(monkeypatch):
         return SimpleNamespace(request=lambda method, path: None, close=lambda: None,
                                getresponse=lambda: SimpleNamespace(status=200, read=lambda limit: versions[address]))
 
-    monkeypatch.setattr("backend.model_rollout_worker.HTTPConnection", connection)
+    monkeypatch.setattr("backend.features.model_rollout.worker.HTTPConnection", connection)
     assert not deployment.verified(data, "2")
     versions["10.0.0.2"] = versions["10.0.0.1"]
     assert deployment.verified(data, "2")

@@ -20,7 +20,7 @@ jobs:
           cache-dependency-path: requirements/*.txt
       - run: pip install -r requirements/backend.txt -r requirements/training.txt -r requirements/dev.txt -e packages/fraud_core
       - run: ruff check .
-      - run: pytest -q tests/fraud_core tests/backend tests/contract tests/pipelines/test_initial_training.py
+      - run: pytest -q tests/test_architecture.py tests/fraud_core tests/backend tests/contract tests/pipelines/test_initial_training.py
 
   retraining:
     name: 재학습·드리프트 (Python 3.12, Airflow 3.1.8)

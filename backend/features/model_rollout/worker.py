@@ -10,8 +10,8 @@ from urllib.request import Request, urlopen
 
 from sqlalchemy import text
 
-from backend.model_rollout import next_transition, previous_version, record
-from backend.storage import mysql_engine
+from backend.features.model_rollout.service import next_transition, previous_version, record
+from backend.core.database import mysql_engine
 
 
 LOG = logging.getLogger(__name__)

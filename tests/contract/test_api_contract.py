@@ -16,11 +16,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, insert, update
 from sqlalchemy.pool import StaticPool
 
-from backend.admin_sessions import AdminSessions
-from backend.email_otp import EmailOTP
+from backend.features.admin_auth.sessions import AdminSessions
+from backend.features.payments.auth.email_otp import EmailOTP
 from backend.main import create_app
-from backend.scoring import Score
-from backend.storage import Store, fraud_labels, schema, score_policies
+from backend.features.scoring.scorer import Score
+from backend.core.database import Database
+from backend.core.tables import fraud_labels, schema, score_policies
 
 GOLDEN = Path(__file__).with_name("api_contract.json")
 HEX_ID = re.compile(r"\b[0-9a-f]{32}\b")
@@ -69,7 +70,7 @@ def make_client(monkeypatch, method, *, sessions=None):
     schema.create_all(engine)
     with engine.begin() as db:  # the seed row uses the wall clock
         db.execute(update(score_policies).values(created_at=now[0]))
-    app = create_app(store=Store(engine, clock=lambda: now[0]), scorer=AmountScorer(), admin_sessions=sessions)
+    app = create_app(database=Database(engine, clock=lambda: now[0]), scorer=AmountScorer(), admin_sessions=sessions)
     return TestClient(app, base_url="http://localhost:5173"), now, engine
 
 

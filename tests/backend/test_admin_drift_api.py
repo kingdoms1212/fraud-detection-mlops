@@ -5,9 +5,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
 from backend.main import create_app
-from backend.retraining import AirflowRetraining, DRIFT_RUNS_PATH
-from backend.scoring import DemoScorer
-from backend.storage import Store
+from backend.features.retraining.airflow import AirflowRetraining, DRIFT_RUNS_PATH
+from backend.features.scoring.scorer import DemoScorer
+from backend.core.database import Database
 
 
 @pytest.fixture
@@ -15,7 +15,7 @@ def endpoint(monkeypatch):
     monkeypatch.setenv("FRAUDOPS_ADMIN_KEY", "fixture-admin")
     airflow = AirflowRetraining()
     monkeypatch.setattr(airflow, "_token", lambda: "fixture-token")
-    app = create_app(store=Store(create_engine("sqlite://")), scorer=DemoScorer(), retraining=airflow)
+    app = create_app(database=Database(create_engine("sqlite://")), scorer=DemoScorer(), airflow=airflow)
     with TestClient(app) as client:
         yield client, airflow
 

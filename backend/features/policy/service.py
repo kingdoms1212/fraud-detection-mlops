@@ -1,12 +1,12 @@
-from datetime import UTC
 from typing import Annotated
 
-from fastapi import HTTPException
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import insert, select
 from sqlalchemy.exc import IntegrityError
 
-from backend.storage import score_policies
+from backend.core.database import iso
+from backend.core.errors import Conflict, Invalid, Unavailable
+from backend.core.tables import score_policies
 
 
 PolicyScore = Annotated[int, Field(strict=True, ge=1, le=100)]
@@ -43,7 +43,7 @@ def serialize_policy(policy):
         "block": policy.block,
         "changed_by": policy.changed_by,
         "reason": policy.reason,
-        "created_at": policy.created_at.replace(tzinfo=UTC).isoformat(),
+        "created_at": iso(policy.created_at),
     }
 
 
@@ -51,7 +51,7 @@ def policy_history(engine):
     with engine.connect() as db:
         rows = db.execute(policies_query(25)).mappings().all()
     if not rows:
-        raise HTTPException(503, "Score policy is unavailable")
+        raise Unavailable("Score policy is unavailable")
     history = [serialize_policy(row) for row in rows]
     return {"current": history[0], "history": history}
 
@@ -59,11 +59,11 @@ def policy_history(engine):
 def require_current_policy(db):
     policy = db.execute(policies_query(1)).mappings().one_or_none()
     if policy is None:
-        raise HTTPException(503, "Score policy is unavailable")
+        raise Unavailable("Score policy is unavailable")
     return policy
 
 
-def change_policy(store, key, actor, change):
+def change_policy(database, key, actor, change):
     by_key = select(score_policies).where(score_policies.c.request_key == key)
     values = change.model_dump(exclude={"expected_id"})
     values.update(previous_id=change.expected_id, changed_by=actor)
@@ -71,29 +71,29 @@ def change_policy(store, key, actor, change):
     def replay(db):
         existing = db.execute(by_key).mappings().one_or_none()
         if existing is not None and any(existing[field] != value for field, value in values.items()):
-            raise HTTPException(409, "Idempotency key already has a different policy change")
+            raise Conflict("Idempotency key already has a different policy change")
         return existing
 
-    with store.engine.connect() as db:
+    with database.engine.connect() as db:
         existing = replay(db)
         if existing is not None:
             return serialize_policy(existing)
         current = require_current_policy(db)
         if current.id != change.expected_id:
-            raise HTTPException(409, "Score policy has changed")
+            raise Conflict("Score policy has changed")
         if (current.signal, current.auth, current.block) == (change.signal, change.auth, change.block):
-            raise HTTPException(422, "Thresholds match the current policy")
+            raise Invalid("Thresholds match the current policy")
 
     try:
-        with store.engine.begin() as db:
-            db.execute(insert(score_policies).values(**values, request_key=key, created_at=store.clock()))
+        with database.engine.begin() as db:
+            db.execute(insert(score_policies).values(**values, request_key=key, created_at=database.clock()))
             return serialize_policy(db.execute(by_key).mappings().one())
     except IntegrityError:
         # The unique predecessor also protects appends from different FastAPI instances.
-        with store.engine.connect() as db:
+        with database.engine.connect() as db:
             existing = replay(db)
             if existing is not None:
                 return serialize_policy(existing)
             if require_current_policy(db).id != change.expected_id:
-                raise HTTPException(409, "Score policy has changed") from None
+                raise Conflict("Score policy has changed") from None
         raise

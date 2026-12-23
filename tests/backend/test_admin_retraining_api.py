@@ -5,21 +5,21 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
-from backend.admin_sessions import AdminSessions
+from backend.features.admin_auth.sessions import AdminSessions
 from backend.main import create_app
-from backend.retraining import AirflowRetraining, DAG_PATH, RUNS_PATH
-from backend.scoring import DemoScorer
-from backend.storage import Store
+from backend.features.retraining.airflow import AirflowRetraining, DAG_PATH, RUNS_PATH
+from backend.features.scoring.scorer import DemoScorer
+from backend.core.database import Database
 
 
 def test_admin_retraining_request_is_idempotent_and_reads_final_result(monkeypatch):
     key = "a" * 32
     headers = {"Idempotency-Key": key}
     body = {"selected_transaction_ids": [4, 4], "reason": " Confirmed review "}
-    store = Store(create_engine("sqlite://"))
+    database = Database(create_engine("sqlite://"))
     confirmed = SimpleNamespace(is_fraud=1, labeled_at=datetime(2026, 12, 16), reasons=["NEW_CATEGORY"],
                                 review_model_version="1", detected_at=None)
-    monkeypatch.setattr(store, "review_details", lambda ids: {4: confirmed})
+    monkeypatch.setattr("backend.features.transactions.repository.review_details", lambda db, ids: {4: confirmed})
     airflow = AirflowRetraining()
     monkeypatch.setattr(airflow, "_token", lambda: "fixture-token")
     runs = {}
@@ -46,7 +46,7 @@ def test_admin_retraining_request_is_idempotent_and_reads_final_result(monkeypat
 
     monkeypatch.setattr(airflow, "_request", request)
     sessions = AdminSessions("tester", "fixture-password", origins={"http://testserver"}, secure_cookie=False)
-    app = create_app(store=store, scorer=DemoScorer(), admin_sessions=sessions, retraining=airflow)
+    app = create_app(database=database, scorer=DemoScorer(), admin_sessions=sessions, airflow=airflow)
     path = "/admin/retraining/requests"
     with TestClient(app) as client:
         assert client.post(path, json=body, headers=headers).status_code == 401

@@ -12,8 +12,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
 from backend.main import create_app
-from backend.scoring import DemoScorer
-from backend.storage import Store, schema
+from backend.features.scoring.scorer import DemoScorer
+from backend.core.database import Database
+from backend.core.tables import schema
 
 ORIGIN = "http://localhost:5173"
 PG = {"X-API-Key": "pg-test"}
@@ -77,7 +78,7 @@ def client(monkeypatch):
     now = [datetime(2026, 12, 11, 1)]
     engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
     schema.create_all(engine)
-    with TestClient(create_app(store=Store(engine, clock=lambda: now[0]), scorer=DemoScorer())) as http:
+    with TestClient(create_app(database=Database(engine, clock=lambda: now[0]), scorer=DemoScorer())) as http:
         yield http, now
 
 

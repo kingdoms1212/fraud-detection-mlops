@@ -60,7 +60,7 @@ spec:
         - name: worker
           image: fraudops-backend:local
           imagePullPolicy: Never
-          command: [python, -m, backend.model_rollout_worker]
+          command: [python, -m, backend.features.model_rollout.worker]
           envFrom:
             - secretRef: {name: fraudops-mlflow-rollout-writer}
           env:

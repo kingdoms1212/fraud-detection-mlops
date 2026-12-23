@@ -5,10 +5,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete
 
-from backend.admin_sessions import AdminSessions
+from backend.features.admin_auth.sessions import AdminSessions
 from backend.main import create_app
-from backend.scoring import DemoScorer
-from backend.storage import Store, schema, score_policies
+from backend.features.scoring.scorer import DemoScorer
+from backend.core.database import Database
+from backend.core.tables import schema, score_policies
 
 
 ORIGIN = "http://testserver"
@@ -35,8 +36,8 @@ def policy_clients(tmp_path, monkeypatch):
     second_engine = create_engine(db_url)
     schema.create_all(first_engine)
     admins = AdminSessions(**LOGIN, origins={ORIGIN}, secure_cookie=False)
-    first = create_app(store=Store(first_engine), scorer=DemoScorer(), admin_sessions=admins)
-    second = create_app(store=Store(second_engine), scorer=DemoScorer(), admin_sessions=admins)
+    first = create_app(database=Database(first_engine), scorer=DemoScorer(), admin_sessions=admins)
+    second = create_app(database=Database(second_engine), scorer=DemoScorer(), admin_sessions=admins)
     with TestClient(first) as client, TestClient(second) as other:
         yield client, other, first_engine
 

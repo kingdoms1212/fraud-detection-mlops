@@ -10,10 +10,10 @@ from redis.backoff import NoBackoff
 from redis.exceptions import RedisError
 from redis.retry import Retry
 
-from backend.admin_sessions import AdminSessions
+from backend.features.admin_auth.sessions import AdminSessions
 from backend.main import create_app
-from backend.redis_admin_state import RedisAdminState
-from backend.scoring import MLflowScorer
+from backend.features.admin_auth.redis_state import RedisAdminState
+from backend.features.scoring.scorer import MLflowScorer
 
 
 def main():

@@ -2,15 +2,12 @@ import json
 import logging
 import os
 from datetime import UTC, datetime
-from typing import Annotated
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from fastapi import HTTPException
-from pydantic import BaseModel, Field, StringConstraints
-
-from backend.drift import DriftReport
+from backend.core.errors import Conflict, NotFound, Unavailable, UpstreamInvalid
+from backend.features.retraining.drift import DriftReport
 
 
 LOGGER = logging.getLogger(__name__)
@@ -18,13 +15,6 @@ DAG_PATH = "/api/v2/dags/fraudops_retraining"
 RUNS_PATH = f"{DAG_PATH}/dagRuns"
 DRIFT_RUNS_PATH = "/api/v2/dags/fraudops_drift_monitor/dagRuns"
 REQUEST_PREFIX = "fraudops-review-"
-KEY_PATTERN = r"^[0-9a-f]{32}$"
-
-
-class RetrainingRequest(BaseModel):
-    selected_transaction_ids: Annotated[list[Annotated[int, Field(strict=True, gt=0, le=9007199254740991)]],
-                                        Field(min_length=1, max_length=100)]
-    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -60,15 +50,15 @@ class AirflowRetraining:
             LOGGER.warning("Airflow API returned HTTP %s", error.code)
         except (URLError, OSError, ValueError) as error:
             LOGGER.warning("Airflow API unavailable: %s", type(error).__name__)
-        raise HTTPException(503, "Airflow API unavailable")
+        raise Unavailable("Airflow API unavailable")
 
     def _token(self):
         if not (self.origin and self.username and self.password):
-            raise HTTPException(503, "Airflow API is not configured")
+            raise Unavailable("Airflow API is not configured")
         data = self._request("/auth/token", body={"username": self.username, "password": self.password})
         token = data.get("access_token")
         if not isinstance(token, str) or not token:
-            raise HTTPException(503, "Airflow did not issue an access token")
+            raise Unavailable("Airflow did not issue an access token")
         return token
 
     def submit(self, key, payload, validate_selection):
@@ -81,7 +71,7 @@ class AirflowRetraining:
         if run is None:
             validate_selection(selection)
             if self._request(DAG_PATH, token=token).get("is_paused"):
-                raise HTTPException(503, "Airflow retraining DAG is paused")
+                raise Unavailable("Airflow retraining DAG is paused")
             request = {**details, "as_of_time": datetime.now(UTC).isoformat()}
             run = self._request(RUNS_PATH, token=token, allowed_status=(409,), body={
                 "dag_run_id": run_id, "logical_date": None,
@@ -91,7 +81,7 @@ class AirflowRetraining:
             run = self._request(path, token=token)
         saved = (run.get("conf") or {}).get("service_request") or {}
         if any(saved.get(field) != value for field, value in details.items()):
-            raise HTTPException(409, "Retraining request key already has a different payload")
+            raise Conflict("Retraining request key already has a different payload")
         return self._summary(run)
 
     def list_runs(self):
@@ -105,7 +95,7 @@ class AirflowRetraining:
         path = f"{RUNS_PATH}/{REQUEST_PREFIX}{key}"
         run = self._request(path, token=token, allowed_status=(404,))
         if run is None:
-            raise HTTPException(404, "Retraining request not found")
+            raise NotFound("Retraining request not found")
         summary = self._summary(run)
         if summary["state"] in {"success", "failed"}:
             try:
@@ -145,7 +135,7 @@ class AirflowRetraining:
                 report = DriftReport.model_validate(value).model_dump(mode="json")
             except ValueError as error:
                 LOGGER.warning("Airflow returned an invalid drift report: %s", type(error).__name__)
-                raise HTTPException(502, "Invalid Airflow drift report") from error
+                raise UpstreamInvalid("Invalid Airflow drift report") from error
             return {"status": "available", "latest_run": latest, "report_run_id": run_id, "report": report}
         return {"status": "awaiting_result", "latest_run": latest, "report_run_id": None, "report": None}
 

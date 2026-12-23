@@ -6,10 +6,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.pool import StaticPool
 
-from backend.email_otp import EmailOTP
+from backend.features.payments.auth.email_otp import EmailOTP
 from backend.main import create_app
-from backend.scoring import DemoScorer
-from backend.storage import Store, email_payment_codes, schema
+from backend.features.scoring.scorer import DemoScorer
+from backend.core.database import Database
+from backend.core.tables import email_payment_codes, schema
 
 HEADERS = {"X-API-Key": "test-pg", "Authorization": "Bearer " + "t" * 40}
 ADMIN_HEADERS = {"X-API-Key": "admin-test"}
@@ -34,7 +35,7 @@ def checkout(monkeypatch):
     engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
     schema.create_all(engine)
     with patch.object(EmailOTP, "_deliver", autospec=True) as deliver:
-        with TestClient(create_app(store=Store(engine, clock=lambda: now[0]), scorer=DemoScorer())) as client:
+        with TestClient(create_app(database=Database(engine, clock=lambda: now[0]), scorer=DemoScorer())) as client:
             yield client, now, deliver, engine
 
 
@@ -132,7 +133,7 @@ def test_expired_code_can_be_resent_once(checkout):
     dashboard = client.get("/admin/dashboard", headers=ADMIN_HEADERS).json()
     assert dashboard["decision_counts"]["AUTH_REQUIRED"] == 1
     assert client.get("/admin/alerts", headers=ADMIN_HEADERS).json()["items"] == []
-    with patch("backend.email_otp.secrets.randbelow", side_effect=[int(first_code), (int(first_code) + 1) % 1_000_000]):
+    with patch("backend.features.payments.auth.email_otp.secrets.randbelow", side_effect=[int(first_code), (int(first_code) + 1) % 1_000_000]):
         resent = client.post(route + "/email/retry", headers=HEADERS).json()
     assert resent["authentication"]["attempt"] == 2
     second_id = resent["authentication"]["challenge_id"]

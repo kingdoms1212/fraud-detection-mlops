@@ -7,8 +7,9 @@ from sqlalchemy import create_engine, insert
 from sqlalchemy.pool import StaticPool
 
 from backend.main import create_app
-from backend.scoring import Score, new_category_reasons
-from backend.storage import Store, fraud_labels, schema
+from backend.features.scoring.scorer import Score, new_category_reasons
+from backend.core.database import Database
+from backend.core.tables import fraud_labels, schema
 
 
 def test_review_checks_only_configured_values_from_normalized_model_input():
@@ -29,14 +30,14 @@ def test_review_is_separate_from_decision_and_available_only_for_admin(monkeypat
     monkeypatch.setenv("FRAUDOPS_AUTH_METHOD", "PASS_MOCK")
     engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
     schema.create_all(engine)
-    store = Store(engine)
+    database = Database(engine)
 
     class Scorer:
         def score(self, amount, features, *, currency):
             reasons = ("NEW_CATEGORY:id_31=fixture",) if features else ()
             return Score(Decimal("0.4"), "1", "SCORED", reasons)
 
-    with TestClient(create_app(store=store, scorer=Scorer())) as client:
+    with TestClient(create_app(database=database, scorer=Scorer())) as client:
         payment = {"amount": 50, "currency": "USD", "features": {"id_31": "fixture"}}
         headers = {"X-API-Key": "pg-test", "Idempotency-Key": "review-1"}
         result = client.post("/transactions", json=payment, headers=headers).json()
@@ -58,7 +59,7 @@ def test_review_is_separate_from_decision_and_available_only_for_admin(monkeypat
         assert items[0]["is_fraud"] is None
 
         with engine.begin() as db:
-            db.execute(insert(fraud_labels).values(transaction_id=tx_id, is_fraud=0, labeled_at=store.clock()))
+            db.execute(insert(fraud_labels).values(transaction_id=tx_id, is_fraud=0, labeled_at=database.clock()))
         detail = client.get(f"/admin/transactions/{tx_id}?include_review=true", headers=admin).json()
         assert detail["label_status"] == "confirmed"
         assert detail["is_fraud"] is False

@@ -12,10 +12,11 @@ import uvicorn
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
-from backend.admin_sessions import AdminSessions
+from backend.features.admin_auth.sessions import AdminSessions
 from backend.main import create_app
-from backend.scoring import DemoScorer, MLflowScorer
-from backend.storage import Store, mysql_engine, schema
+from backend.features.scoring.scorer import DemoScorer, MLflowScorer
+from backend.core.database import Database, mysql_engine
+from backend.core.tables import schema
 
 
 def main() -> None:
@@ -83,7 +84,7 @@ def main() -> None:
                 warmup = scorer.score(Decimal("1"), {"TransactionDT": 9003825, "card1": 3154})
                 if warmup.value is None or warmup.version != "1":
                     parser.error(f"V1 startup check failed: {warmup.reason} ({warmup.version})")
-            app = create_app(store=Store(engine), scorer=scorer, admin_sessions=admin_sessions)
+            app = create_app(database=Database(engine), scorer=scorer, admin_sessions=admin_sessions)
             uvicorn.run(app, host=host, port=args.port, proxy_headers=False)
         finally:
             if isinstance(scorer, MLflowScorer):
