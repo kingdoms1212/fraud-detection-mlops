@@ -89,17 +89,35 @@ def to_frame(records: list[dict], schema: dict) -> pd.DataFrame:
         ids = [c for c in df.columns if c.startswith(("id_", "id-")) or c in ("DeviceType", "DeviceInfo")]
         df["has_identity"] = df[ids].notna().any(axis=1).astype("int8") if ids else 0
     df = clean(df)
-    cols = {}
+    return _apply_schema(df, schema)
+
+
+def _apply_schema(df: pd.DataFrame, schema: dict) -> pd.DataFrame:
+    """학습 때의 칸 순서·타입으로 맞춘다. 거래 1건마다 실행되므로 실수 칸(대부분)은 묶어서 한 번에 바꾼다."""
+    parts = []
+    for dtype in sorted({d for d in schema.values() if d.startswith("float")}):
+        values = df.reindex(columns=[c for c, d in schema.items() if d == dtype])
+        text = [c for c, d in values.dtypes.items() if not pd.api.types.is_numeric_dtype(d)]
+        if text:  # None 이 섞이거나 숫자가 글자로 온 칸
+            flat = pd.to_numeric(pd.Series(values[text].to_numpy(dtype=object).ravel(), dtype=object), errors="coerce")
+            fixed = flat.to_numpy(dtype="float64", na_value=np.nan).reshape(len(df), len(text))
+            values = pd.concat([values.drop(columns=text), pd.DataFrame(fixed, index=df.index, columns=text)], axis=1)
+        parts.append(pd.DataFrame(values.to_numpy(dtype="float64", na_value=np.nan).astype(dtype),
+                                  index=df.index, columns=values.columns))
+
+    others = {}
     for col, dtype in schema.items():
+        if dtype.startswith("float"):
+            continue
         s = df[col] if col in df else pd.Series(np.nan, index=df.index)
-        if dtype.startswith(("int", "float")):
+        if dtype.startswith("int"):
             s = pd.to_numeric(s, errors="coerce")
-            if dtype.startswith("int") and s.isna().any():
+            if s.isna().any():
                 raise ScoreError(f"정수 칸 {col} 에 결측/잘못된 값")
         else:
             s = s.astype("object").where(s.notna(), None)
-        cols[col] = s.astype(dtype)
-    return pd.DataFrame(cols, index=df.index)
+        others[col] = s.astype(dtype)
+    return pd.concat([*parts, pd.DataFrame(others, index=df.index)], axis=1)[list(schema)]
 
 
 class FraudPredictor:

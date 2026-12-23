@@ -28,6 +28,7 @@ class FeatureBuilder:
 
     # ---------- 학습 구간에서만 호출 ----------
     def fit(self, train: pd.DataFrame) -> "FeatureBuilder":
+        self.__dict__.pop("_lookups", None)
         cats = [c for c in train.columns if not pd.api.types.is_numeric_dtype(train[c]) and c not in NON_FEATURES]
         for c in cats:
             vc = train[c].value_counts()
@@ -45,13 +46,23 @@ class FeatureBuilder:
         return self
 
     # ---------- 모든 구간·서빙에서 호출 ----------
+    def _lookup(self, kind: str, column: str, mapping: dict) -> pd.Series:
+        """map() 은 dict 를 받을 때마다 Series 로 바꾼다. 거래 1건 변환이 느려지지 않게 바꾼 결과를 재사용한다."""
+        cache = self.__dict__.setdefault("_lookups", {})
+        if (kind, column) not in cache:
+            cache[kind, column] = pd.Series(mapping)
+        return cache[kind, column]
+
+    def __getstate__(self):
+        return {name: value for name, value in self.__dict__.items() if name != "_lookups"}
+
     def _transform(self, df: pd.DataFrame) -> pd.DataFrame:
         X = df.drop(columns=[c for c in NON_FEATURES if c in df.columns]).copy()
         for c, m in self.freq_maps.items():
             if c in df:
-                X[f"{c}_freq"] = df[c].map(m).astype("float32")
+                X[f"{c}_freq"] = df[c].map(self._lookup("freq", c, m)).astype("float32")
         for c, m in self.cat_maps.items():
-            X[c] = df[c].map(m).fillna(-1).astype("int32")  # 처음 보는 값 = -1
+            X[c] = df[c].map(self._lookup("cat", c, m)).fillna(-1).astype("int32")  # 처음 보는 값 = -1
         X["amt_log"] = np.log1p(df["TransactionAmt"]).astype("float32")
         X["amt_cents"] = (df["TransactionAmt"] - np.floor(df["TransactionAmt"])).astype("float32")
         uid = add_uid(df)
