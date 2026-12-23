@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 최초 모델 선정 | IEEE-CIS 102–130일차의 동일 검증 구간에서 후보 5개를 비교했습니다. LightGBM의 검증 PR-AUC는 0.666으로 비교군 중 가장 높았습니다. | [최초 학습 결과서](01-initial-training-report.md) |
 | 재학습 후보 비교 | 동일 평가 거래 58,731건에서 LightGBM은 승인 조건 5개를 충족했고, XGBoost는 71·81점 기준의 재현율 조건에 미달했습니다. | [Airflow 실행 ID·후보 비교표](kyeongho-final-evidence/two-candidate/verification.md#전체-스냅샷-실행-결과) |
+| 추가 실험 | 실행마다 놓친 사기 수가 달랐던 원인, 운영 모델의 재현율이 떨어진 원인, MLP 구조와 LightGBM 설정을 넓힌 결과를 원본 데이터로 확인했습니다. | [재학습 추가 실험](04-experiments/README.md) |
 | 후보 등록과 샘플 점수 | 팀 테스트 MLflow Registry에 LightGBM을 `@challenger` 버전 `2`로 등록했습니다. 등록 모델을 다시 불러와 서빙 샘플 5건의 점수를 대조했습니다. | [Registry 등록 및 서빙 검증 기록](../../deploy/kubernetes/evidence/backend-challenger-registration.md) |
 | 결제 정책과 오류 사례 | 임계값별 재현율·정밀도, 정상 차단과 미탐 비용을 같은 평가 거래에서 비교했습니다. 비용 단가는 가정값이며 오탐·미탐 사례의 점수와 특성도 기록돼 있습니다. | [임계값·비용 비교와 거래 사례](seo-data-model.md) |
 
