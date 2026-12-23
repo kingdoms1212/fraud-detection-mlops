@@ -7,7 +7,7 @@
  * Same UI in every mode; only the submit button depends on the transition worker being enabled.
  */
 import { useEffect, useRef, useState } from 'react';
-import { type Api } from '../../shared/api';
+import { newRequestKey, type Api } from '../../shared/api';
 import { dateTime } from '../../shared/format';
 import { type CurrentModel } from './LiveModelMetrics';
 
@@ -57,8 +57,6 @@ const who = (name: string) => (
     {name}
   </span>
 );
-const newKey = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 /** 전환 이력 5초 주기 조회 / Poll transition history every 5s */
 function useTransitions(api: Api, live: boolean) {
@@ -160,7 +158,7 @@ export function useModelSwitch({
       expected_version: current,
       ...(open === 'promote' ? { target_version: target } : {}),
     });
-    if (pending.current?.body !== body) pending.current = { body, key: newKey() };
+    if (pending.current?.body !== body) pending.current = { body, key: newRequestKey() };
     setBusy(true);
     setError('');
     try {

@@ -40,13 +40,13 @@ const STATUS: Record<string, string> = {
 const REASON: Record<string, string> = {
   LOW_RISK: '낮은 위험',
   RISK_SIGNAL: '위험 신호 (진행)',
-  PASS_REQUIRED: '추가 인증 필요 (71~80점)',
-  HIGH_RISK: '고위험 즉시 차단 (81점 이상)',
+  PASS_REQUIRED: '추가 인증 필요',
+  HIGH_RISK: '고위험 즉시 차단',
   PASS_VERIFIED: '추가 인증 성공',
   PASS_FAILED: '추가 인증 실패',
   PASS_UNAVAILABLE: '인증 불가로 보류',
   PASS_EXPIRED: '인증 시간 만료',
-  EMAIL_OTP_REQUIRED: '이메일 인증번호 확인 필요 (71~80점)',
+  EMAIL_OTP_REQUIRED: '이메일 인증번호 확인 필요',
   EMAIL_OTP_VERIFIED: '이메일 인증 성공',
   EMAIL_OTP_FAILED: '인증번호 5회 틀림',
   EMAIL_OTP_EXPIRED: '인증 시간 만료',
@@ -263,6 +263,16 @@ export function PaymentCheck() {
       );
     });
 
+  /** 보류된 결제를 같은 거래로 다시 판정 / Score a held payment again */
+  const rejudge = () =>
+    run(async () => {
+      if (current)
+        record(
+          '다시 판정',
+          await pay<PayResult>(`/transactions/${current.transaction_id}/rejudge`, { method: 'POST' }),
+        );
+    });
+
   const tag = !current ? 'TEST' : !auth ? 'TEST · 인증 없음' : isEmail ? 'TEST · EMAIL_OTP' : 'TEST · PASS_MOCK';
   return (
     <section className="panel detail">
@@ -370,6 +380,17 @@ export function PaymentCheck() {
           )}
           {current.status === 'PROCEED' && current.authentication && (
             <div className="notice">본인 확인이 끝나 결제가 진행되었습니다.</div>
+          )}
+          {current.status === 'HELD' && !current.authentication && (
+            <>
+              <div className="notice">결제를 바로 판정하지 못해 보류했습니다. 같은 거래로 다시 확인할 수 있습니다.</div>
+              <div className="actions">
+                <button className="primary" disabled={busy} onClick={rejudge}>
+                  <RotateCw size={14} />
+                  다시 확인
+                </button>
+              </div>
+            </>
           )}
           {current.status === 'BLOCKED' && (
             <div className="error">이 결제는 차단되었습니다. 결제를 진행할 수 없습니다.</div>

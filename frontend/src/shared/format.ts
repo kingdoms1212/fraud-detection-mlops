@@ -14,7 +14,7 @@ export const labels: Record<string, string> = {
   AUTH_REQUIRED: '추가 인증',
   AUTH_RETRY_AVAILABLE: '재인증 가능',
   HELD: '보류',
-  HIGH_RISK: '고위험 즉시 차단 (81점 이상)',
+  HIGH_RISK: '고위험 즉시 차단',
   EMAIL_OTP_REQUIRED: '이메일 인증번호 확인 필요',
   EMAIL_OTP_RETRY: '이메일 인증번호 다시 보냄',
   EMAIL_OTP_VERIFIED: '이메일 인증 성공',
@@ -36,10 +36,13 @@ Object.assign(labels, {
   MODEL_LOAD_FAILED: '모델 불러오기 실패',
   INVALID_MODEL_SCORE: '유효하지 않은 모델 점수',
   PREDICTION_FAILED: '모델 예측 실패',
+  CUSTOMER_AUTH_NEEDED: '고객 추가 인증 필요',
   MODEL_BUSY: '모델 처리 중',
   MODEL_UNAVAILABLE: '모델 이용 불가',
   PREDICTION_TIMEOUT: '모델 예측 시간 초과',
 });
 /** 알림 구분: 81점 즉시 차단 / 이메일 인증 실패 / Alert kind by decision reason */
 export const alertKind = (reason: string) =>
-  reason.startsWith('EMAIL_OTP_') ? { cls: 'otp', text: '이메일 인증 실패' } : { cls: 'high', text: '81점 즉시 차단' };
+  reason.startsWith('EMAIL_OTP_')
+    ? { cls: 'otp', text: '이메일 인증 실패' }
+    : { cls: 'high', text: '고위험 즉시 차단' };

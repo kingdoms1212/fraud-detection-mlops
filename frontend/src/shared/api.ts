@@ -67,3 +67,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   return response.json();
 }
 export type Api = <T>(path: string, init?: RequestInit) => Promise<T>;
+
+/** 백엔드가 받는 Idempotency-Key(32자리 16진수) */
+export const newRequestKey = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');

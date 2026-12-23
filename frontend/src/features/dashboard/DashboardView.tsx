@@ -111,7 +111,7 @@ export function DashboardView(p: DashboardProps) {
       field: 'high_risk_blocked_count',
       icon: ShieldAlert,
       color: 'red',
-      caption: '81점 이상 즉시 차단만 (이메일 인증 실패 제외)',
+      caption: '차단 기준 이상 즉시 차단만 (이메일 인증 실패 제외)',
     },
     {
       label: '확정 사기',

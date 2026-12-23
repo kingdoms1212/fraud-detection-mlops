@@ -2,6 +2,7 @@ import { type Api } from '../../shared/api';
 import { driftBacktest } from '../../shared/evaluation';
 import { Source } from '../../shared/ui/Source';
 import { Tag } from '../../shared/ui/Tag';
+import { DriftRetraining } from './DriftRetraining';
 import { DriftMonitorCard, useDriftReport } from './DriftMonitor';
 
 /** 드리프트 (재현율 하락) / Drift view */
@@ -27,6 +28,7 @@ export function DriftView({ demo, api }: { demo: boolean; api: Api }) {
         </div>
       </div>
       <DriftMonitorCard demo={demo} state={drift} />
+      <DriftRetraining api={api} state={drift} />
       <section className="o-card">
         <div className="o-hd">
           <h2>81점 기준 재현율 · 정밀도 (v1)</h2>

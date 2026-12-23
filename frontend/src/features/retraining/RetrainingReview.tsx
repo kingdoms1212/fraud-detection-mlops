@@ -1,7 +1,8 @@
 import type { ReviewSelection } from '../transactions/review';
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
-import { ApiError, type Api } from '../../shared/api';
+import { newRequestKey, ApiError, type Api } from '../../shared/api';
 import { dateTime } from '../../shared/format';
+import { CandidateRegistration } from './CandidateRegistration';
 import { LiveComparison, RETRAINING_REQUESTS as REQUESTS, type RetrainingRun as Run } from '../models/LiveModelMetrics';
 
 const STATUS: Record<string, string> = {
@@ -76,10 +77,7 @@ export function RetrainingReview({
     if (demo || submitting || !ids.length || !reason.trim()) return;
     const body = JSON.stringify({ selected_transaction_ids: [...ids].sort((a, b) => a - b), reason: reason.trim() });
     if (pending.current?.body !== body) {
-      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-        byte.toString(16).padStart(2, '0'),
-      ).join('');
-      pending.current = { body, key };
+      pending.current = { body, key: newRequestKey() };
     }
     setSubmitting(true);
     setSubmitError('');
@@ -193,6 +191,14 @@ export function RetrainingReview({
               )}
               {detail.result?.recommended_candidate && <p>추천 후보 · {detail.result.recommended_candidate}</p>}
             </div>
+          )}
+          {detail && (
+            <CandidateRegistration
+              key={detail.key}
+              api={api}
+              run={detail}
+              onChange={() => void showResult(detail.key)}
+            />
           )}
           {detail?.result?.comparison && <LiveComparison run={detail} />}
         </section>

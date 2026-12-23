@@ -61,7 +61,7 @@ export function AlertsView({
     <>
       <Heading
         title="고위험 알림"
-        subtitle="81점 즉시 차단과 이메일 인증 실패로 차단된 거래를 검토하고 읽음 상태를 관리하세요."
+        subtitle="고위험 즉시 차단과 이메일 인증 실패로 차단된 거래를 검토하고 읽음 상태를 관리하세요."
       >
         <button
           className="secondary"

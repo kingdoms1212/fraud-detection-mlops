@@ -25,3 +25,15 @@ export function labelText(t: Transaction) {
       ? '미확정'
       : '제공되지 않음';
 }
+
+/** 점수를 못 낸 일시적인 이유로 보류된 거래인지 (backend/features/payments/decision.py 와 같은 목록) */
+const TEMPORARY_FAILURES = [
+  'MODEL_BUSY',
+  'PREDICTION_TIMEOUT',
+  'MODEL_UNAVAILABLE',
+  'MODEL_LOAD_FAILED',
+  'PREDICTION_FAILED',
+  'INVALID_MODEL_SCORE',
+];
+export const canRejudge = (t: Pick<Transaction, 'status' | 'reason'>) =>
+  t.status === 'HELD' && TEMPORARY_FAILURES.includes(t.reason);

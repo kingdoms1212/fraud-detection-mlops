@@ -36,6 +36,8 @@ export type RetrainingRun = {
   state: string;
   reason: string;
   as_of_time: string;
+  source?: 'drift' | 'transactions';
+  registration?: Registration;
   result?: {
     state: string;
     reason: string;
@@ -45,6 +47,12 @@ export type RetrainingRun = {
     score_policy?: ScorePolicy;
     comparison_context?: { evaluation_start: string; evaluation_end: string; data_source: string };
   };
+};
+export type Registration = {
+  state: string;
+  approved_by?: string;
+  reason?: string;
+  result?: { state: string; reason: string | null; model_version: string | null };
 };
 export type CurrentModel = {
   model_name: string;

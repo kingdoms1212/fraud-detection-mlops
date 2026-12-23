@@ -1,4 +1,4 @@
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check, RotateCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert, Transaction, type Api } from '../../shared/api';
@@ -6,7 +6,7 @@ import { dateTime, labels, score } from '../../shared/format';
 import { sampleSources } from '../../shared/sampleData';
 import { Badge } from '../../shared/ui/Badge';
 import { Heading } from '../../shared/ui/Heading';
-import { labelText, reviewReason } from './review';
+import { canRejudge, labelText, reviewReason } from './review';
 
 export function Detail({
   demo,
@@ -46,6 +46,20 @@ export function Detail({
       active = false;
     };
   }, [id, demo, api, samples]);
+  async function rejudge() {
+    setBusy(true);
+    setError('');
+    try {
+      const result = await api<Transaction>(`/admin/transactions/${id}/rejudge`, { method: 'POST' });
+      setT((old) => old && { ...old, ...result });
+      if (result.status === 'HELD' && result.reason === t?.reason)
+        setError('아직 점수를 낼 수 없습니다. 잠시 후 다시 시도해 주세요.');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <>
       <Link className="text-link" to={fromReview ? '/admin/review' : '/admin/transactions'}>
@@ -81,6 +95,17 @@ export function Detail({
                 </div>
               ))}
             </dl>
+            {!demo && canRejudge(t) && (
+              <>
+                <p className="muted">
+                  모델 점수를 못 내 보류된 거래입니다. 다시 판정해 추가 인증 구간이 나오면 고객이 직접 인증해야 합니다.
+                </p>
+                <button className="primary" disabled={busy} onClick={() => void rejudge()}>
+                  <RotateCw size={15} />
+                  {busy ? '판정 중…' : '다시 판정'}
+                </button>
+              </>
+            )}
           </section>
           <section className="panel detail">
             <div className="panel-title">

@@ -1,9 +1,11 @@
+import { PolicyView } from '../features/policy/PolicyView';
 import { PaymentCheck } from '../features/payment/PaymentCheck';
 import {
   Activity,
   Bell,
   CreditCard,
   Database,
+  Gauge,
   LayoutDashboard,
   LogOut,
   Scale,
@@ -120,6 +122,7 @@ export function Console(p: ConsoleProps) {
         </nav>
         <div className="o-grp">관리</div>
         <nav>
+          {nav('/admin/policy', <Gauge size={17} />, '점수 기준')}
           {nav(
             '/admin/connections',
             <SlidersHorizontal size={17} />,
@@ -223,6 +226,7 @@ export function Console(p: ConsoleProps) {
             }
           />
           <Route path="/admin/drift" element={<DriftView demo={p.demo} api={p.api} />} />
+          <Route path="/admin/policy" element={<PolicyView demo={p.demo} api={p.api} />} />
           <Route path="/admin/connections" element={<ConnectionView status={status} />} />
           <Route path="/replay" element={<Replay />} />
           <Route path="/payment" element={<PaymentCheck />} />

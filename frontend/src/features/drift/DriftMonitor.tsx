@@ -36,6 +36,7 @@ type DriftResponse = {
   status: 'available' | 'awaiting_result';
   latest_run: { dag_run_id: string; state: string } | null;
   report_run_id: string | null;
+  action_fields?: string[];
   report: Report | null;
 };
 export type DriftState = { data?: DriftResponse; error?: string };
