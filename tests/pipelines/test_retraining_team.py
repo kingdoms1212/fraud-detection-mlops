@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 
+from fraud_core.preprocessing.features import FeatureBuilder
 from pipelines.retraining.snapshot import NON_MODEL_COLUMNS, load_features, prepare_inputs, sha256
 from pipelines.retraining.runner import run_candidate
 from pipelines.retraining.gold import write_team_gold
@@ -111,7 +112,7 @@ class TeamRetrainingTest(unittest.TestCase):
             root = Path(directory)
             bundle = root / 'candidate'
             bundle.mkdir()
-            (root / 'feature_builder.pkl').write_bytes(b'fixture')
+            pd.to_pickle(FeatureBuilder(), root / 'feature_builder.pkl')
             (root / 'feature_list.json').write_text('["C1"]', encoding='utf-8')
             validation = root / 'validation.parquet'
             (root / 'train.parquet').touch()

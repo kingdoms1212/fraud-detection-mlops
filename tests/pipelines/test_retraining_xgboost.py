@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pandas as pd
 
+from fraud_core.preprocessing.features import FeatureBuilder
 from pipelines.retraining.contract import reference_algorithm, validate_model_features
 from pipelines.retraining.admin_request import run_admin_request
 from pipelines.retraining.snapshot import sha256
@@ -95,7 +96,7 @@ class XGBoostCompatibilityTests(unittest.TestCase):
                                   'isFraud': [0, 1, 0, 1], 'C1': [1, 2, 1, 2]})
             frame.to_parquet(root / 'train.parquet', index=False)
             frame.to_parquet(root / 'validation.parquet', index=False)
-            (root / 'feature_builder.pkl').write_bytes(b'fixture')
+            pd.to_pickle(FeatureBuilder(), root / 'feature_builder.pkl')
             (root / 'feature_list.json').write_text('["C1"]')
             pd.DataFrame({'TransactionID': frame.TransactionID, 'risk_score': [.9, .1, .2, .9]}).to_csv(
                 root / 'reference_scores.csv', index=False)

@@ -35,6 +35,10 @@ ENV PYTHONUNBUFFERED=1 \
     RAW_DIR=/data/raw \
     MLFLOW_TRACKING_URI=sqlite:////app/pipelines/training/mlflow/mlflow.db
 
+# 학습 기록에 남길 코드 버전: --build-arg CODE_VERSION=$(git rev-parse HEAD)
+ARG CODE_VERSION=unknown
+ENV FRAUDOPS_CODE_VERSION=${CODE_VERSION}
+
 # 산출물: data(메달리온), artifacts(서빙 묶음·그림), mlflow(로컬 추적 DB). 마운트해서 밖으로 꺼낸다.
 VOLUME ["/app/pipelines/training/data", "/app/pipelines/training/artifacts", "/app/pipelines/training/mlflow"]
 CMD ["python", "-m", "pipelines.training.run_all"]

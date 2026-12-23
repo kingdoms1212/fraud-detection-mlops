@@ -16,7 +16,9 @@ UID_AGG_COLS = ["TransactionAmt", "C1", "C13", "C14", "D15", "M4", "M5", "M6", "
 def add_uid(df: pd.DataFrame) -> pd.Series:
     """1위 팀 방식: card1 + addr1 + (거래일 - D1) 로 고객 추정. 집계 키로만 쓰고 피처에선 뺀다."""
     start = (df["day"] - df["D1"]).round()
-    return df["card1"].astype(str) + "_" + df["addr1"].astype(str) + "_" + start.astype(str)
+    uid = df["card1"].astype(str) + "_" + df["addr1"].astype(str) + "_" + start.astype(str)
+    # 셋 중 하나라도 없으면 고객을 추정하지 않는다. pandas 2 는 결측을 "nan" 글자로 바꿔 서로 다른 고객을 묶는다.
+    return uid.where(df["card1"].notna() & df["addr1"].notna() & start.notna())
 
 
 class FeatureBuilder:

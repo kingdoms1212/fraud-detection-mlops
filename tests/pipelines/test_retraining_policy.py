@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 
+from fraud_core.preprocessing.features import FeatureBuilder
 from pipelines.retraining import policy as policy_module
 from pipelines.retraining.evaluation import evaluate
 from pipelines.retraining.policy import default_policy, fix_run_policy, normalize_policy, policy_bands, read_database_policy, resolve_policy, same_contract
@@ -182,7 +183,7 @@ class PolicyComparisonTests(unittest.TestCase):
             root = Path(directory)
             bundle = root / 'candidate'
             bundle.mkdir()
-            (root / 'feature_builder.pkl').write_bytes(b'fixture')
+            pd.to_pickle(FeatureBuilder(), root / 'feature_builder.pkl')
             (root / 'feature_list.json').write_text('["C1"]', encoding='utf-8')
             (root / 'train.parquet').touch()
             frame.to_parquet(root / 'validation.parquet', index=False)

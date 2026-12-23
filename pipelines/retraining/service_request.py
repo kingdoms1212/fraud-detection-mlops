@@ -27,7 +27,7 @@ COMPARISON_SOURCES = [
     *(Path(__file__).with_name(f'{name}.py') for name in
       ('service_request', 'snapshot', 'gold', 'candidates', 'reference', 'runner', 'evaluation', 'contract', 'policy')),
     *(Path(config.__file__).parent / name for name in
-      ('config.py', 'policy.py', 'evaluation.py', 'candidates.py', 'preprocessing/features.py', 'preprocessing/silver.py')),
+      ('config.py', 'policy.py', 'evaluation.py', 'candidates.py', 'segments.py', 'preprocessing/features.py', 'preprocessing/silver.py')),
 ]
 
 

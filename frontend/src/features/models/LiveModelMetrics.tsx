@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { type Api } from '../../shared/api';
 import { dateTime } from '../../shared/format';
+import { SegmentComparison, type CaseChanges, type Segment } from './SegmentComparison';
 
 type Matrix = { tn: number; fp: number; fn: number; tp: number };
 type ScorePolicy = { policy_version?: string; signal?: number; auth?: number; block?: number; source?: string };
@@ -15,13 +16,21 @@ type Counts = {
   metrics?: { pr_auc?: number; at_block?: { recall: number; precision: number } };
 };
 type Check = { name: string; actual: string; passed: boolean };
-type Candidate = { pr_auc?: number; selection_ap?: number; checks?: Check[]; policy_counts: Counts };
+type Candidate = {
+  pr_auc?: number;
+  selection_ap?: number;
+  checks?: Check[];
+  policy_counts: Counts;
+  segments?: Segment[];
+  case_changes?: CaseChanges;
+};
 type Comparison = {
   evaluation_rows?: number;
   evaluation_fraud?: number;
   reference_version?: string;
   reference_algorithm?: string;
   reference: Counts;
+  reference_segments?: Segment[];
   candidate?: Counts;
   candidates?: Record<string, Candidate>;
   decision?: string;
@@ -324,6 +333,16 @@ export function LiveComparison({
           </tbody>
         </table>
       </div>
+      {comparison.reference_segments && (
+        <SegmentComparison
+          reference={comparison.reference_segments}
+          candidates={entries.map(([id, candidate]) => ({
+            label: name(id),
+            segments: candidate.segments,
+            changes: candidate.case_changes,
+          }))}
+        />
+      )}
       <h3>선정 근거</h3>
       <p>
         {comparison.selected

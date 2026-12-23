@@ -129,6 +129,18 @@ class ServiceToRegistryTests(unittest.TestCase):
         challenger = self.client.get_model_version_by_alias('fraud-model', 'challenger')
         self.assertEqual((str(challenger.version), challenger.tags['approved_by']), ('2', 'tester'))
         self.assertLess(FraudPredictor.load('2', str(self.artifacts)).self_check()['max_abs_diff'], 1e-6)
+        tags = self.client.get_run(challenger.run_id).data.tags
+        versions = json.loads((self.artifacts / '2' / 'meta.json').read_text(encoding='utf-8'))['versions']
+        self.assertEqual(tags['fraudops.code_version'], versions['code'])
+        self.assertEqual(json.loads(tags['fraudops.data_sha256']), versions['data_sha256'])
+        self.assertIn('train.parquet', versions['data_sha256'])
+
+        candidate = status['comparison']['candidates'][selected]
+        for segments in (candidate['segments'], status['comparison']['reference_segments']):
+            products = [row for row in segments if row['segment'] == '상품']
+            self.assertEqual(sum(row['rows'] for row in products), status['comparison']['evaluation_rows'])
+        missed = candidate['case_changes']['missed_fraud']
+        self.assertEqual(missed['before'] - missed['fixed'] + missed['new'], missed['after'])
 
         self.client.set_registered_model_alias('fraud-model', 'champion', '2')
         blocked = self.register(selected)

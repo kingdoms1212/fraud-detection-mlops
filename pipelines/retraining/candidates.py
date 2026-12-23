@@ -12,8 +12,10 @@ from fraud_core.candidates import make_candidate
 from fraud_core.config import (APPROVE_MAX_BLOCK_RATE_CHANGE, APPROVE_MAX_PRECISION_DROP, APPROVE_MAX_RECALL_DROP,
                                APPROVE_MIN_PR_AUC_GAIN, CANDIDATE_MODELS)
 from fraud_core.evaluation import approve, metrics, pick_threshold, policy_metrics, select_candidate
+from fraud_core.segments import case_changes, segment_metrics, segment_values
+from fraud_core.serving.predictor import load_feature_builder
 from pipelines.retraining.contract import reference_algorithm
-from pipelines.retraining.evaluation import checked_scores, compare_policy
+from pipelines.retraining.evaluation import align_scores, checked_scores, compare_policy
 from pipelines.retraining.policy import default_policy, policy_bands
 from pipelines.retraining.snapshot import sha256, snapshot_paths
 
@@ -26,6 +28,17 @@ def make_model(kind, pos_weight):
 
         return TorchMLPClassifier(pos_weight=pos_weight)
     raise ValueError(f'Unknown team candidate algorithm: {kind}')
+
+
+def compare_details(builder, validation, reference, risk, score_policy):
+    """Where the candidate gets better or worse: by transaction segment and by the reference model's mistakes."""
+    products = {code: name for name, code in builder.cat_maps.get('ProductCD', {}).items()}
+    values = segment_values(validation, products)
+    bands = policy_bands(score_policy)
+    before = align_scores(validation.TransactionID, reference)
+    return {'segments': {'reference': segment_metrics(validation.isFraud, before, values, bands),
+                         'candidate': segment_metrics(validation.isFraud, risk, values, bands)},
+            'case_changes': case_changes(validation.isFraud, before, risk, bands)}
 
 
 def fit_team_candidate(snapshot, data, bundle, as_of_day, kind, score_policy=None):
@@ -71,6 +84,8 @@ def fit_team_candidate(snapshot, data, bundle, as_of_day, kind, score_policy=Non
             raise ValueError('Reference was scored on a different evaluation snapshot')
         reference = pd.read_csv(reference_scores, dtype={'TransactionID': 'string'})
         report['comparison'] = compare_policy(validation, reference, candidate, score_policy)
+        report['comparison'].update(compare_details(load_feature_builder(snapshot / 'feature_builder.pkl'),
+                                                    validation, reference, risk, score_policy))
         accepted, reason = approve(policy, report['comparison']['reference']['metrics'])
         report['comparison'].update({'status': 'serving_review_required' if accepted else 'rejected_metrics',
                                      'approved': accepted, 'reason': reason, 'reference_version': version,
@@ -103,6 +118,8 @@ def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy
     for kind, report in reports.items():
         selection['candidates'][kind]['policy_counts'] = {
             key: value for key, value in report['comparison']['candidate'].items() if key != 'metrics'}
+        selection['candidates'][kind]['segments'] = report['comparison']['segments']['candidate']
+        selection['candidates'][kind]['case_changes'] = report['comparison']['case_changes']
         selection['candidates'][kind]['result_path'] = f'{kind}/result.json'
     for kind, report in reports.items():
         candidate_result = {**summary, **report, 'candidate_model': kind, 'status': 'candidate_ready',
@@ -117,4 +134,5 @@ def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy
             'amount_column': comparison['amount_column'], 'amount_unit': comparison['amount_unit'],
             'reference_version': comparison['reference_version'],
             'reference_algorithm': comparison['reference_algorithm'],
-            'score_policy': comparison['score_policy'], 'reference': reference}}
+            'score_policy': comparison['score_policy'], 'reference': reference,
+            'reference_segments': comparison['segments']['reference']}}

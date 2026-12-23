@@ -17,6 +17,7 @@ from pipelines.retraining.contract import validate_model_features, validate_oper
 from pipelines.retraining.evaluation import align_scores
 from pipelines.retraining.policy import current_policy, policy_change
 from pipelines.retraining.snapshot import load_features, load_labels, sha256, snapshot_paths
+from pipelines.versions import mlflow_tags
 
 
 def write_bundle_manifest(package):
@@ -92,7 +93,7 @@ def register_challenger(snapshot, candidate, artifacts_root, *, policy_now=None)
     schema = json.loads((snapshot / 'input_schema.json').read_text(encoding='utf-8'))
     base_meta = {'model_name': REGISTERED_MODEL_NAME, 'algorithm': algorithm,
                  'policy_metrics': result['policy_metrics'], 'score_policy': result['score_policy'],
-                 'experiment_key': key,
+                 'experiment_key': key, 'versions': result['versions'],
                  'reference_version': comparison['reference_version'], 'feature_contract': feature_contract}
     FraudPredictor(model, builder, schema, base_meta, samples).self_check()
 
@@ -108,7 +109,7 @@ def register_challenger(snapshot, candidate, artifacts_root, *, policy_now=None)
     version = next((item for item in versions if item.tags.get('fraudops_run_key') == key), None)
     if version is None:
         mlflow.set_experiment('fraudops-retraining')
-        with mlflow.start_run(run_name=key[:12]) as run:
+        with mlflow.start_run(run_name=key[:12], tags=mlflow_tags(result['versions'])) as run:
             if algorithm == 'lightgbm':
                 info = mlflow.lightgbm.log_model(model, name='model')
             else:

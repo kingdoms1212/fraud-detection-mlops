@@ -11,6 +11,7 @@ from pipelines.retraining.candidates import fit_candidate_group, fit_team_candid
 from pipelines.retraining.evaluation import compare_reference
 from pipelines.retraining.policy import policy_arguments, policy_from_arguments, resolve_policy
 from pipelines.retraining.snapshot import is_team_gold, prepare_inputs, sha256, snapshot_paths
+from pipelines.versions import run_versions
 
 LOGGER = logging.getLogger(__name__)
 
@@ -34,6 +35,7 @@ def run_candidate(snapshot, output, as_of_day, *, min_new_labels=None, min_new_f
     summary, inputs = prepare_inputs(snapshot, as_of_day, min_new_labels, min_new_fraud)
     summary['candidate_model'] = kind
     summary['score_policy'] = score_policy
+    summary['versions'] = run_versions(summary['input_sha256'])
     report = output / 'result.json'
     if output.exists():
         existing = json.loads(report.read_text(encoding='utf-8'))

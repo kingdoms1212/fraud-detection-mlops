@@ -19,8 +19,10 @@ from sklearn.preprocessing import StandardScaler
 
 from fraud_core.config import POLICY_BANDS, POLICY_VERSION, REGISTERED_MODEL_NAME, SEED, SPLITS
 from fraud_core.evaluation import metrics, pick_threshold, policy_metrics
+from fraud_core.serving.predictor import file_sha256
 from pipelines.training.paths import (ARTIFACT_DIR, EXPERIMENT_NAME, GOLD_DIR, MLFLOW_ARTIFACT_LOCATION,
                                       MLFLOW_TRACKING_URI)
+from pipelines.versions import mlflow_tags, run_versions
 
 try:  # PyTorch 는 선택 의존성. 없으면 MLP 후보만 건너뛴다 (학습 이미지 기본값: 미포함)
     from pipelines.training.torch_model import TorchMLPClassifier
@@ -74,11 +76,12 @@ def main():
     pos_weight = float((ytr == 0).sum() / (ytr == 1).sum())
     print(f"train {Xtr.shape} fraud {ytr.mean():.4f} / valid {Xva.shape} fraud {yva.mean():.4f} / scale_pos_weight {pos_weight:.1f}")
 
+    versions = run_versions({f"gold/{n}.parquet": file_sha256(GOLD_DIR / f"{n}.parquet") for n in ("train", "valid")})
     results, failed = {}, {}
     preds = pd.DataFrame({"y": yva})
     for name, model in candidates(pos_weight).items():
         try:
-            with mlflow.start_run(run_name=name) as run:
+            with mlflow.start_run(run_name=name, tags=mlflow_tags(versions)) as run:
                 t0 = time.time()
                 model.fit(Xtr, ytr)
                 p = model.predict_proba(Xva)[:, 1]
@@ -112,7 +115,7 @@ def main():
         "compare_threshold": bm["metrics"]["threshold"],  # 후보 비교용 (Recall 0.70). 서빙 판정에 쓰지 않음
         "valid_metrics": bm["metrics"], "splits": SPLITS,
         "feature_list": "feature_list.json", "fixed_validation_set": "valid (day 102-130)",
-        "failed_candidates": failed,
+        "failed_candidates": failed, "versions": versions,
     }
     save_meta(meta)
     comp = pd.DataFrame({k: v["metrics"] for k, v in results.items()}).T
