@@ -25,6 +25,7 @@ from pipelines.retraining.registry import register_challenger
 from pipelines.retraining.candidates import fit_team_candidate
 from pipelines.retraining.reference import score_registered_reference
 from pipelines.retraining.contract import validate_model_features
+from pipelines.versions import run_versions
 
 from fraud_core.config import REGISTERED_MODEL_NAME
 from fraud_core.preprocessing.silver import build
@@ -87,6 +88,7 @@ def check_algorithm(root, algorithm):
     with patch('pipelines.retraining.candidates.make_model', lambda *args: small_model(algorithm)):
         # run_candidate records the policy fixed at the start; registration checks it is still current.
         result = {**summary, 'candidate_model': algorithm, 'score_policy': default_policy(),
+                  'versions': run_versions(summary['input_sha256']),
                   **fit_team_candidate(snapshot, data, output, 123, algorithm, default_policy())}
     assert result['comparison']['approved'], result['comparison']
     (output / 'result.json').write_text(json.dumps(result))
