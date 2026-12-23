@@ -28,6 +28,7 @@ class Distribution(BaseModel):
     value: Annotated[float, Field(allow_inf_nan=False)] | None
     threshold: Annotated[float, Field(allow_inf_nan=False)] | None
     state: Literal["stable", "drifted", "insufficient_data"]
+    level: Literal["within", "caution", "action"] | None = None
 
     @model_validator(mode="after")
     def check_measurement(self):
@@ -62,6 +63,10 @@ class DriftReport(BaseModel):
     current: Window
     distribution: Annotated[list[Distribution], Field(max_length=500)]
     recall_trend: Annotated[list[RecallPoint], Field(max_length=100)]
+
+    def action_fields(self):
+        """재학습을 검토할 만큼(조치 기준 이상) 달라진 항목."""
+        return [item.field for item in self.distribution if item.level == "action"]
 
     @model_validator(mode="after")
     def check_window_overlap(self):

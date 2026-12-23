@@ -67,7 +67,7 @@ def create_app(*, database=None, scorer=None, admin_sessions=None, airflow=None)
                 response.headers["Cache-Control"] = "no-store"
             return response
 
-    def policy_admin(request: Request):
+    def session_admin(request: Request):
         if admin_sessions is None:
             raise Unauthorized("Admin session required")
         return admin_sessions.require_session(request)
@@ -75,8 +75,8 @@ def create_app(*, database=None, scorer=None, admin_sessions=None, airflow=None)
     for router in (
         health.build_router(database, settings.auth_method, require_current_policy),
         payments.build_router(payment_service, flow, email_otp=email_otp, passkeys=passkeys),
-        policy.build_router(database, policy_admin),
-        retraining.build_router(database, airflow, admin),
+        policy.build_router(database, session_admin),
+        retraining.build_router(database, airflow, admin, session_admin),
         scoring.build_router(scorer, admin),
         model_rollout.build_router(database, admin, admin_sessions,
                                    enabled=settings.model_rollout_enabled and admin_sessions is not None),

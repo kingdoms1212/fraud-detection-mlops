@@ -85,7 +85,7 @@ def run_with_retry_policy(phase, function, *args, **kwargs):
         raise
 
 
-def _load_sender():
+def mail_sender():
     """Return backend.smtp_mail.send_mail(*, to, subject, body) shipped in the Airflow runtime image (cf6dce6)."""
     module_name = os.getenv('FRAUDOPS_MAILER_MODULE', 'backend.smtp_mail')
     try:
@@ -151,7 +151,7 @@ def build_alert(context):
 def _send_once(run_id, make_alert):
     """Send one alert per run. A failed send gives the claim back so a later callback can retry."""
     recipient = os.getenv('FRAUDOPS_ALERT_EMAIL_TO')
-    send_mail = _load_sender()
+    send_mail = mail_sender()
     if not recipient or send_mail is None:
         LOGGER.warning('alert_not_sent run_id=%s reason=%s', run_id,
                        'recipient_not_configured' if not recipient else 'mailer_not_available')

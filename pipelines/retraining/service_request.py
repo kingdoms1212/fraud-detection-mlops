@@ -49,12 +49,16 @@ def settings_from_env():
 
 def validate_request(payload, settings):
     expected = {'request_id', 'selected_transaction_ids', 'reason', 'as_of_time'}
-    if not isinstance(payload, dict) or set(payload) != expected:
-        raise ValueError(f'service_request requires exactly {sorted(expected)}')
+    # drift_run_id: requested from a drift report, so no transaction has to be selected.
+    if not isinstance(payload, dict) or set(payload) - {'drift_run_id'} != expected:
+        raise ValueError(f'service_request requires exactly {sorted(expected)} and optionally drift_run_id')
+    drift = 'drift_run_id' in payload
+    if drift and (not isinstance(payload['drift_run_id'], str) or not payload['drift_run_id'].strip()):
+        raise ValueError('drift_run_id must be a nonempty string')
     if not isinstance(payload['request_id'], str) or not payload['request_id'].strip() or len(payload['request_id']) > 128:
         raise ValueError('request_id must be a nonempty string of at most 128 characters')
     ids = payload['selected_transaction_ids']
-    if not isinstance(ids, list) or not ids or any(type(i) is not int or i <= 0 for i in ids):
+    if not isinstance(ids, list) or (not ids and not drift) or any(type(i) is not int or i <= 0 for i in ids):
         raise ValueError('selected_transaction_ids must contain positive integer service IDs')
     if not isinstance(payload['reason'], str) or not payload['reason'].strip():
         raise ValueError('reason must be a nonempty string')
@@ -84,7 +88,7 @@ def query_service_rows(settings, ids):
         with connection.cursor() as cursor:
             cursor.execute("SET SESSION time_zone = '+00:00'")
             # Read selected rows outside the training range too, so exclusion is explicit.
-            placeholders = ','.join(['%s'] * len(ids))
+            placeholders = ','.join(['%s'] * len(ids)) or 'NULL'
             cursor.execute(f'''SELECT t.transaction_id, t.source_dataset, t.source_transaction_id,
                 t.amount, t.model_features, t.created_at,
                 l.is_fraud, l.label_source, l.labeled_at
@@ -311,7 +315,7 @@ def run_service_request(payload, output_root, *, run_id, candidate_model='lightg
                 source_sha256=sha256(cache))
             if any(missing.values()):
                 status.update(state='skipped',reason='skipped_insufficient_labels')
-            elif not selection['included_transaction_ids']:
+            elif not selection['included_transaction_ids'] and 'drift_run_id' not in request:
                 status.update(state='skipped',reason='no_eligible_selected_transactions')
             elif phase == 'assess':
                 status.update(phase='validated')

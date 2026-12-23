@@ -1,15 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Depends, Header
 from fastapi import Path as PathParameter
 
 from backend.core.errors import Invalid
 from backend.core.security import KEY_PATTERN
-from backend.features.retraining.schemas import RetrainingRequest
+from backend.features.retraining.schemas import RegistrationRequest, RetrainingRequest
 from backend.features.transactions import repository as transactions
 
 
-def build_router(database, airflow, admin) -> APIRouter:
+def build_router(database, airflow, admin, session_admin) -> APIRouter:
     router = APIRouter(prefix="/admin", dependencies=[admin])
 
     def validate_selection(ids):
@@ -29,6 +29,11 @@ def build_router(database, airflow, admin) -> APIRouter:
     @router.get("/retraining/requests/{key}")
     def retraining_request(key: Annotated[str, PathParameter(pattern=KEY_PATTERN)]):
         return airflow.get_run(key)
+
+    @router.post("/retraining/requests/{key}/registration", status_code=202)
+    def register_candidate(key: Annotated[str, PathParameter(pattern=KEY_PATTERN)], payload: RegistrationRequest,
+                           actor: Annotated[dict[str, str], Depends(session_admin)]):
+        return airflow.register(key, actor["username"], payload.reason)
 
     @router.get("/monitoring/drift")
     def admin_drift_report():

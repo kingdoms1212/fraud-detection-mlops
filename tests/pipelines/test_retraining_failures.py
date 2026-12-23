@@ -206,7 +206,7 @@ class TeamMailerTests(unittest.TestCase):
 
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop('FRAUDOPS_MAILER_MODULE', None)
-            self.assertIs(failures._load_sender(), send_mail)
+            self.assertIs(failures.mail_sender(), send_mail)
 
     def test_smtp_setting_error_is_logged_and_state_kept(self):
         with TemporaryDirectory() as directory, patch.dict(os.environ, {

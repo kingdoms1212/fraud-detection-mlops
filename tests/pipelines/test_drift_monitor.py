@@ -164,7 +164,7 @@ class ReportTests(unittest.TestCase):
         self.assertGreaterEqual(at_66['recall_at_71'], at_71['recall_at_71'])
 
     def test_report_passes_the_backend_contract(self):
-        from backend.drift import DriftReport
+        from backend.features.retraining.drift import DriftReport
 
         for rows, options in ((None, {}), (None, {'run_purpose': 'monitoring'}), (large_rows(0.0), {}),
                               (large_rows(0.8), {'run_purpose': 'monitoring'})):
@@ -279,9 +279,36 @@ class DagTests(unittest.TestCase):
         from fraudops_drift_monitor import drift_dag
 
         self.assertEqual(drift_dag.dag_id, 'fraudops_drift_monitor')
-        self.assertEqual(sorted(drift_dag.task_ids), ['finalize_result', 'measure_distribution'])
+        self.assertEqual(sorted(drift_dag.task_ids), ['finalize_result', 'measure_distribution', 'notify_administrator'])
         self.assertIsNone(drift_dag.schedule)
         self.assertEqual(drift_dag.max_active_runs, 1)
+
+
+class NoticeTests(unittest.TestCase):
+    REPORT = {'model_version': '1', 'psi_policy': {'action': 0.25},
+              'distribution': [{'field': 'risk_score', 'value': 0.3, 'level': 'action'},
+                               {'field': 'transaction_amount', 'value': 0.12, 'level': 'caution'}]}
+
+    def notify(self, report, sender):
+        from pipelines.monitoring.notice import notify_action_needed
+
+        with patch.dict(os.environ, {'FRAUDOPS_ALERT_EMAIL_TO': 'admin@example.com'}):
+            with patch('pipelines.monitoring.notice.mail_sender', lambda: sender):
+                return notify_action_needed(report, 'weekly-1')
+
+    def test_only_action_level_is_mailed_and_mail_failure_is_not_raised(self):
+        sent = []
+        self.assertEqual(self.notify(self.REPORT, lambda **mail: sent.append(mail)),
+                         {'sent': True, 'fields': ['risk_score']})
+        self.assertIn('risk_score', sent[0]['body'])
+        self.assertNotIn('transaction_amount', sent[0]['body'])
+        caution = {**self.REPORT, 'distribution': self.REPORT['distribution'][1:]}
+        self.assertFalse(self.notify(caution, lambda **mail: sent.append(mail))['sent'])
+        self.assertEqual(len(sent), 1)
+
+        def broken(**_):
+            raise OSError('smtp')
+        self.assertEqual(self.notify(self.REPORT, broken)['reason'], 'mail_failed')
 
 
 if __name__ == '__main__':

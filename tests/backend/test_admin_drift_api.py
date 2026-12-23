@@ -31,7 +31,7 @@ def test_admin_drift_report_preserves_last_success_and_missing_labels(endpoint, 
     report = {
         "schema_version": 1, "model_version": "1", "baseline": baseline, "current": window,
         "distribution": [{"field": "risk_score", "method": "psi", "value": None, "threshold": None,
-                          "state": "insufficient_data"}],
+                          "state": "insufficient_data", "level": None}],
         "recall_trend": [{"window": window, "confirmed_rows": 0, "confirmed_fraud": 0,
                           "recall_at_71": None, "recall_at_81": None, "state": "label_pending"}],
     }
@@ -49,7 +49,8 @@ def test_admin_drift_report_preserves_last_success_and_missing_labels(endpoint, 
     response = client.get(URL, headers=HEADERS)
     assert response.status_code == 200
     assert response.json() == {"status": "available", "latest_run": {"dag_run_id": "latest", "state": "failed"},
-                               "report_run_id": "scheduled__2026-12-17T00:00:00+00:00", "report": report}
+                               "report_run_id": "scheduled__2026-12-17T00:00:00+00:00", "action_fields": [],
+                               "report": report}
     report["recall_trend"][0]["recall_at_71"] = 0
     assert client.get(URL, headers=HEADERS).status_code == 502
     report["recall_trend"][0].update(state="available", confirmed_rows=6, confirmed_fraud=4,
@@ -63,4 +64,4 @@ def test_drift_report_without_dag_returns_waiting(endpoint, monkeypatch):
     monkeypatch.setattr(airflow, "_request", lambda *args, **kwargs: None)
     response = client.get(URL, headers=HEADERS)
     assert response.status_code == 200
-    assert response.json() == {"status": "awaiting_result", "latest_run": None, "report_run_id": None, "report": None}
+    assert response.json() == {"status": "awaiting_result", "latest_run": None, "report_run_id": None, "action_fields": [], "report": None}

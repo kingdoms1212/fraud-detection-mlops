@@ -51,7 +51,13 @@ def fraudops_drift_monitor():
                     json.dumps(report, ensure_ascii=False, sort_keys=True))
         return report
 
-    finalize_result(measure_distribution())
+    @task(execution_timeout=timedelta(minutes=5))
+    def notify_administrator(report):
+        from pipelines.monitoring.notice import notify_action_needed
+
+        return notify_action_needed(report, get_current_context()['dag_run'].run_id)
+
+    notify_administrator(finalize_result(measure_distribution()))
 
 
 drift_dag = fraudops_drift_monitor()
