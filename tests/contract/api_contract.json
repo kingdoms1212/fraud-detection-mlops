@@ -1,0 +1,3302 @@
+{
+ "admin_session": [
+  {
+   "body": {
+    "detail": "Admin session required"
+   },
+   "request": "GET /admin/me",
+   "status": 401
+  },
+  {
+   "body": {
+    "detail": "Admin session required"
+   },
+   "request": "GET /admin/dashboard",
+   "status": 401
+  },
+  {
+   "body": {
+    "detail": "Invalid username or password"
+   },
+   "request": "POST /admin/login",
+   "status": 401
+  },
+  {
+   "body": {
+    "username": "contract"
+   },
+   "request": "POST /admin/login",
+   "status": 200
+  },
+  {
+   "body": {
+    "username": "contract"
+   },
+   "request": "GET /admin/me",
+   "status": 200
+  },
+  {
+   "body": {
+    "current": {
+     "auth": 71,
+     "block": 81,
+     "changed_by": "system",
+     "created_at": "2026-12-23T03:00:00+00:00",
+     "id": 1,
+     "policy_version": "v1-51-71-81",
+     "reason": "Initial checkout policy",
+     "signal": 51
+    },
+    "history": [
+     {
+      "auth": 71,
+      "block": 81,
+      "changed_by": "system",
+      "created_at": "2026-12-23T03:00:00+00:00",
+      "id": 1,
+      "policy_version": "v1-51-71-81",
+      "reason": "Initial checkout policy",
+      "signal": 51
+     }
+    ]
+   },
+   "request": "GET /admin/policy",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": [
+     {
+      "ctx": {
+       "error": {}
+      },
+      "input": {
+       "auth": 90,
+       "block": 80,
+       "expected_id": 1,
+       "reason": "contract",
+       "signal": 50
+      },
+      "loc": [
+       "body"
+      ],
+      "msg": "Value error, Thresholds must satisfy signal < auth < block",
+      "type": "value_error"
+     }
+    ]
+   },
+   "request": "POST /admin/policy",
+   "status": 422
+  },
+  {
+   "body": {
+    "auth": 70,
+    "block": 80,
+    "changed_by": "contract",
+    "created_at": "2026-12-23T03:00:00+00:00",
+    "id": 2,
+    "policy_version": "v2-50-70-80",
+    "reason": "contract",
+    "signal": 50
+   },
+   "request": "POST /admin/policy",
+   "status": 200
+  },
+  {
+   "body": {
+    "auth": 70,
+    "block": 80,
+    "changed_by": "contract",
+    "created_at": "2026-12-23T03:00:00+00:00",
+    "id": 2,
+    "policy_version": "v2-50-70-80",
+    "reason": "contract",
+    "signal": 50
+   },
+   "request": "POST /admin/policy",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Idempotency key already has a different policy change"
+   },
+   "request": "POST /admin/policy",
+   "status": 409
+  },
+  {
+   "body": {
+    "detail": "Score policy has changed"
+   },
+   "request": "POST /admin/policy",
+   "status": 409
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v2-50-70-80",
+    "reason": "HIGH_RISK",
+    "risk_score": 80.0,
+    "status": "BLOCKED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "current": {
+     "auth": 70,
+     "block": 80,
+     "changed_by": "contract",
+     "created_at": "2026-12-23T03:00:00+00:00",
+     "id": 2,
+     "policy_version": "v2-50-70-80",
+     "reason": "contract",
+     "signal": 50
+    },
+    "history": [
+     {
+      "auth": 70,
+      "block": 80,
+      "changed_by": "contract",
+      "created_at": "2026-12-23T03:00:00+00:00",
+      "id": 2,
+      "policy_version": "v2-50-70-80",
+      "reason": "contract",
+      "signal": 50
+     },
+     {
+      "auth": 71,
+      "block": 81,
+      "changed_by": "system",
+      "created_at": "2026-12-23T03:00:00+00:00",
+      "id": 1,
+      "policy_version": "v1-51-71-81",
+      "reason": "Initial checkout policy",
+      "signal": 51
+     }
+    ]
+   },
+   "request": "GET /admin/policy",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Model transitions are disabled"
+   },
+   "request": "POST /admin/models/transitions",
+   "status": 503
+  },
+  {
+   "body": null,
+   "request": "POST /admin/logout",
+   "status": 204
+  },
+  {
+   "body": {
+    "detail": "Admin session required"
+   },
+   "request": "GET /admin/me",
+   "status": 401
+  }
+ ],
+ "email_otp": [
+  {
+   "body": {
+    "detail": "Demo account authentication required"
+   },
+   "request": "POST /transactions",
+   "status": 401
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 2
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 3
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Mock PASS authentication is disabled"
+   },
+   "request": "POST /transactions/1/pass/retry",
+   "status": 404
+  },
+  {
+   "body": {
+    "detail": "Send the email code first"
+   },
+   "request": "POST /transactions/1/email/verify",
+   "status": 409
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions/1/email/send",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions/1/email/send",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions/1/email/retry",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": {
+     "attempts_remaining": 4,
+     "code": "INVALID_EMAIL_OTP"
+    }
+   },
+   "request": "POST /transactions/1/email/verify",
+   "status": 422
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "VERIFIED"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_VERIFIED",
+    "risk_score": 75.0,
+    "status": "PROCEED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions/1/email/verify",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 2
+   },
+   "request": "POST /transactions/2/email/send",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": {
+     "attempts_remaining": 4,
+     "code": "INVALID_EMAIL_OTP"
+    }
+   },
+   "request": "POST /transactions/2/email/verify",
+   "status": 422
+  },
+  {
+   "body": {
+    "detail": {
+     "attempts_remaining": 3,
+     "code": "INVALID_EMAIL_OTP"
+    }
+   },
+   "request": "POST /transactions/2/email/verify",
+   "status": 422
+  },
+  {
+   "body": {
+    "detail": {
+     "attempts_remaining": 2,
+     "code": "INVALID_EMAIL_OTP"
+    }
+   },
+   "request": "POST /transactions/2/email/verify",
+   "status": 422
+  },
+  {
+   "body": {
+    "detail": {
+     "attempts_remaining": 1,
+     "code": "INVALID_EMAIL_OTP"
+    }
+   },
+   "request": "POST /transactions/2/email/verify",
+   "status": 422
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "FAILED"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_FAILED",
+    "risk_score": 75.0,
+    "status": "BLOCKED",
+    "transaction_id": 2
+   },
+   "request": "POST /transactions/2/email/verify",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 3
+   },
+   "request": "POST /transactions/3/email/send",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 2,
+     "challenge_id": "<id>",
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:06:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_RETRY",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 3
+   },
+   "request": "POST /transactions/3/email/retry",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 2,
+     "email_hint": "c***@example.test",
+     "expires_at": "2026-12-23T03:06:00+00:00",
+     "method": "EMAIL_OTP",
+     "status": "EXPIRED"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "EMAIL_OTP_EXPIRED",
+    "risk_score": 75.0,
+    "status": "BLOCKED",
+    "transaction_id": 3
+   },
+   "request": "GET /transactions/3",
+   "status": 200
+  },
+  {
+   "body": {
+    "items": [
+     {
+      "alert_id": 8,
+      "created_at": "2026-12-23T03:06:00+00:00",
+      "read_at": null,
+      "reason": "EMAIL_OTP_EXPIRED",
+      "risk_score": 75.0,
+      "status": "BLOCKED",
+      "transaction_id": 3
+     },
+     {
+      "alert_id": 5,
+      "created_at": "2026-12-23T03:00:00+00:00",
+      "read_at": null,
+      "reason": "EMAIL_OTP_FAILED",
+      "risk_score": 75.0,
+      "status": "BLOCKED",
+      "transaction_id": 2
+     }
+    ],
+    "next_before_id": null
+   },
+   "request": "GET /admin/alerts",
+   "status": 200
+  },
+  {
+   "body": {
+    "items": [
+     {
+      "authentication": {
+       "attempt": 2,
+       "expires_at": "2026-12-23T03:06:00+00:00",
+       "method": "EMAIL_OTP",
+       "status": "EXPIRED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "EMAIL_OTP_EXPIRED",
+      "risk_score": 75.0,
+      "status": "BLOCKED",
+      "transaction_id": 3
+     },
+     {
+      "authentication": {
+       "attempt": 1,
+       "expires_at": "2026-12-23T03:03:00+00:00",
+       "method": "EMAIL_OTP",
+       "status": "FAILED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "EMAIL_OTP_FAILED",
+      "risk_score": 75.0,
+      "status": "BLOCKED",
+      "transaction_id": 2
+     },
+     {
+      "authentication": {
+       "attempt": 1,
+       "expires_at": "2026-12-23T03:03:00+00:00",
+       "method": "EMAIL_OTP",
+       "status": "VERIFIED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "EMAIL_OTP_VERIFIED",
+      "risk_score": 75.0,
+      "status": "PROCEED",
+      "transaction_id": 1
+     }
+    ],
+    "next_before_id": null
+   },
+   "request": "GET /admin/transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "confirmed_fraud_count": 0,
+    "date": "2026-12-23",
+    "decision_counts": {
+     "AUTH_REQUIRED": 0,
+     "BLOCKED": 2,
+     "HELD": 0,
+     "PROCEED": 1
+    },
+    "high_risk_blocked_count": 0,
+    "risk_detected_count": 3,
+    "timezone": "Asia/Seoul",
+    "unread_alert_count": 2
+   },
+   "request": "GET /admin/dashboard",
+   "status": 200
+  }
+ ],
+ "pass_mock": [
+  {
+   "body": {
+    "status": "ok"
+   },
+   "request": "GET /health",
+   "status": 200
+  },
+  {
+   "body": {
+    "database": "ready"
+   },
+   "request": "GET /health/ready",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Invalid integration key"
+   },
+   "request": "POST /transactions",
+   "status": 401
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "LOW_RISK",
+    "risk_score": 10.0,
+    "status": "PROCEED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "RISK_SIGNAL",
+    "risk_score": 51.0,
+    "status": "PROCEED",
+    "transaction_id": 2
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_REQUIRED",
+    "risk_score": 71.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 3
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_REQUIRED",
+    "risk_score": 80.99,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 4
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "HIGH_RISK",
+    "risk_score": 81.0,
+    "status": "BLOCKED",
+    "transaction_id": 5
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "MODEL_BUSY",
+    "risk_score": null,
+    "status": "HELD",
+    "transaction_id": 6
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "LOW_RISK",
+    "risk_score": 10.0,
+    "status": "PROCEED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Idempotency key already used for another request"
+   },
+   "request": "POST /transactions",
+   "status": 409
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "MODEL_CURRENCY_UNSUPPORTED",
+    "risk_score": null,
+    "status": "HELD",
+    "transaction_id": 7
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": [
+     {
+      "ctx": {
+       "error": {}
+      },
+      "input": {
+       "isFraud": 1
+      },
+      "loc": [
+       "body",
+       "features"
+      ],
+      "msg": "Value error, Send scoring features only; amount belongs in the amount field",
+      "type": "value_error"
+     }
+    ]
+   },
+   "request": "POST /transactions",
+   "status": 422
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "LOW_RISK",
+    "risk_score": 40.0,
+    "status": "PROCEED",
+    "transaction_id": 8
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": null,
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "LOW_RISK",
+    "risk_score": 10.0,
+    "status": "PROCEED",
+    "transaction_id": 1
+   },
+   "request": "GET /transactions/1",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Transaction or challenge not found"
+   },
+   "request": "GET /transactions/999",
+   "status": 404
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_REQUIRED",
+    "risk_score": 71.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 3
+   },
+   "request": "GET /transactions/3",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "VERIFIED"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_VERIFIED",
+    "risk_score": 71.0,
+    "status": "PROCEED",
+    "transaction_id": 3
+   },
+   "request": "POST /demo/pass/3/<id>",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_REQUIRED",
+    "risk_score": 80.99,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 4
+   },
+   "request": "GET /transactions/4",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "FAILED"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_FAILED",
+    "risk_score": 80.99,
+    "status": "BLOCKED",
+    "transaction_id": 4
+   },
+   "request": "POST /demo/pass/4/<id>",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Transaction or challenge not found"
+   },
+   "request": "POST /demo/pass/3/unknown",
+   "status": 404
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 9
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "EXPIRED"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_EXPIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_RETRY_AVAILABLE",
+    "transaction_id": 9
+   },
+   "request": "GET /transactions/9",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 2,
+     "challenge_id": "<id>",
+     "expires_at": "2026-12-23T03:06:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_RETRY",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 9
+   },
+   "request": "POST /transactions/9/pass/retry",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 2,
+     "expires_at": "2026-12-23T03:06:00+00:00",
+     "method": "PASS_MOCK",
+     "status": "EXPIRED"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASS_EXPIRED",
+    "risk_score": 75.0,
+    "status": "BLOCKED",
+    "transaction_id": 9
+   },
+   "request": "GET /transactions/9",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Email authentication is disabled"
+   },
+   "request": "POST /transactions/9/email/send",
+   "status": 404
+  },
+  {
+   "body": {
+    "detail": "Email authentication is disabled"
+   },
+   "request": "POST /transactions/9/email/retry",
+   "status": 404
+  },
+  {
+   "body": {
+    "detail": "Passkey authentication is disabled"
+   },
+   "request": "POST /transactions/9/passkey/options",
+   "status": 404
+  },
+  {
+   "body": {
+    "detail": "Passkey authentication is disabled"
+   },
+   "request": "POST /transactions/9/passkey/retry",
+   "status": 404
+  },
+  {
+   "body": {
+    "detail": "Passkey authentication is disabled"
+   },
+   "request": "POST /passkeys/register/options",
+   "status": 404
+  },
+  {
+   "body": {
+    "detail": "Invalid integration key"
+   },
+   "request": "GET /admin/transactions",
+   "status": 401
+  },
+  {
+   "body": {
+    "items": [
+     {
+      "authentication": {
+       "attempt": 2,
+       "expires_at": "2026-12-23T03:06:00+00:00",
+       "method": "PASS_MOCK",
+       "status": "EXPIRED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "PASS_EXPIRED",
+      "risk_score": 75.0,
+      "status": "BLOCKED",
+      "transaction_id": 9
+     },
+     {
+      "authentication": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "LOW_RISK",
+      "risk_score": 40.0,
+      "status": "PROCEED",
+      "transaction_id": 8
+     },
+     {
+      "authentication": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "MODEL_CURRENCY_UNSUPPORTED",
+      "risk_score": null,
+      "status": "HELD",
+      "transaction_id": 7
+     }
+    ],
+    "next_before_id": 7
+   },
+   "request": "GET /admin/transactions?limit=3",
+   "status": 200
+  },
+  {
+   "body": {
+    "items": [
+     {
+      "authentication": {
+       "attempt": 2,
+       "expires_at": "2026-12-23T03:06:00+00:00",
+       "method": "PASS_MOCK",
+       "status": "EXPIRED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "PASS_EXPIRED",
+      "risk_score": 75.0,
+      "status": "BLOCKED",
+      "transaction_id": 9
+     },
+     {
+      "authentication": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "LOW_RISK",
+      "risk_score": 40.0,
+      "status": "PROCEED",
+      "transaction_id": 8
+     },
+     {
+      "authentication": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "MODEL_CURRENCY_UNSUPPORTED",
+      "risk_score": null,
+      "status": "HELD",
+      "transaction_id": 7
+     },
+     {
+      "authentication": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "MODEL_BUSY",
+      "risk_score": null,
+      "status": "HELD",
+      "transaction_id": 6
+     },
+     {
+      "authentication": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "HIGH_RISK",
+      "risk_score": 81.0,
+      "status": "BLOCKED",
+      "transaction_id": 5
+     },
+     {
+      "authentication": {
+       "attempt": 1,
+       "expires_at": "2026-12-23T03:03:00+00:00",
+       "method": "PASS_MOCK",
+       "status": "FAILED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "PASS_FAILED",
+      "risk_score": 80.99,
+      "status": "BLOCKED",
+      "transaction_id": 4
+     },
+     {
+      "authentication": {
+       "attempt": 1,
+       "expires_at": "2026-12-23T03:03:00+00:00",
+       "method": "PASS_MOCK",
+       "status": "VERIFIED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "PASS_VERIFIED",
+      "risk_score": 71.0,
+      "status": "PROCEED",
+      "transaction_id": 3
+     },
+     {
+      "authentication": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "RISK_SIGNAL",
+      "risk_score": 51.0,
+      "status": "PROCEED",
+      "transaction_id": 2
+     },
+     {
+      "authentication": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "LOW_RISK",
+      "risk_score": 10.0,
+      "status": "PROCEED",
+      "transaction_id": 1
+     }
+    ],
+    "next_before_id": null
+   },
+   "request": "GET /admin/transactions?limit=100",
+   "status": 200
+  },
+  {
+   "body": {
+    "items": [
+     {
+      "authentication": {
+       "attempt": 1,
+       "expires_at": "2026-12-23T03:03:00+00:00",
+       "method": "PASS_MOCK",
+       "status": "FAILED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "PASS_FAILED",
+      "risk_score": 80.99,
+      "status": "BLOCKED",
+      "transaction_id": 4
+     },
+     {
+      "authentication": {
+       "attempt": 1,
+       "expires_at": "2026-12-23T03:03:00+00:00",
+       "method": "PASS_MOCK",
+       "status": "VERIFIED"
+      },
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "PASS_VERIFIED",
+      "risk_score": 71.0,
+      "status": "PROCEED",
+      "transaction_id": 3
+     }
+    ],
+    "next_before_id": 3
+   },
+   "request": "GET /admin/transactions?limit=2&before_id=5",
+   "status": 200
+  },
+  {
+   "body": {
+    "items": [
+     {
+      "authentication": null,
+      "is_fraud": null,
+      "label_status": "pending",
+      "labeled_at": null,
+      "model_version": "1",
+      "policy_version": "v1-51-71-81",
+      "reason": "LOW_RISK",
+      "review_detected_at": "2026-12-23T03:00:00+00:00",
+      "review_model_version": "1",
+      "review_reasons": [
+       "NEW_CATEGORY:id_31=new"
+      ],
+      "risk_score": 40.0,
+      "status": "PROCEED",
+      "transaction_id": 8
+     }
+    ],
+    "next_before_id": null
+   },
+   "request": "GET /admin/transactions?review_only=true",
+   "status": 200
+  },
+  {
+   "body": {
+    "authentication": null,
+    "is_fraud": true,
+    "label_status": "confirmed",
+    "labeled_at": "2026-12-23T03:08:00+00:00",
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "HIGH_RISK",
+    "review_detected_at": null,
+    "review_model_version": null,
+    "review_reasons": null,
+    "risk_score": 81.0,
+    "status": "BLOCKED",
+    "transaction_id": 5
+   },
+   "request": "GET /admin/transactions/5?include_review=true",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Transaction or challenge not found"
+   },
+   "request": "GET /admin/transactions/999",
+   "status": 404
+  },
+  {
+   "body": {
+    "items": [
+     {
+      "alert_id": 5,
+      "created_at": "2026-12-23T03:00:00+00:00",
+      "read_at": null,
+      "reason": "HIGH_RISK",
+      "risk_score": 81.0,
+      "status": "BLOCKED",
+      "transaction_id": 5
+     }
+    ],
+    "next_before_id": null
+   },
+   "request": "GET /admin/alerts",
+   "status": 200
+  },
+  {
+   "body": {
+    "items": [
+     {
+      "alert_id": 5,
+      "created_at": "2026-12-23T03:00:00+00:00",
+      "read_at": null,
+      "reason": "HIGH_RISK",
+      "risk_score": 81.0,
+      "status": "BLOCKED",
+      "transaction_id": 5
+     }
+    ],
+    "next_before_id": 5
+   },
+   "request": "GET /admin/alerts?unread_only=false&limit=1",
+   "status": 200
+  },
+  {
+   "body": {
+    "alert_id": 5,
+    "created_at": "2026-12-23T03:00:00+00:00",
+    "read_at": "2026-12-23T03:08:00+00:00",
+    "reason": "HIGH_RISK",
+    "risk_score": 81.0,
+    "status": "BLOCKED",
+    "transaction_id": 5
+   },
+   "request": "POST /admin/alerts/5/read",
+   "status": 200
+  },
+  {
+   "body": {
+    "alert_id": 5,
+    "created_at": "2026-12-23T03:00:00+00:00",
+    "read_at": "2026-12-23T03:08:00+00:00",
+    "reason": "HIGH_RISK",
+    "risk_score": 81.0,
+    "status": "BLOCKED",
+    "transaction_id": 5
+   },
+   "request": "POST /admin/alerts/5/read",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Alert not found"
+   },
+   "request": "POST /admin/alerts/999/read",
+   "status": 404
+  },
+  {
+   "body": {
+    "confirmed_fraud_count": 1,
+    "date": "2026-12-23",
+    "decision_counts": {
+     "AUTH_REQUIRED": 0,
+     "BLOCKED": 3,
+     "HELD": 2,
+     "PROCEED": 4
+    },
+    "high_risk_blocked_count": 1,
+    "risk_detected_count": 5,
+    "timezone": "Asia/Seoul",
+    "unread_alert_count": 0
+   },
+   "request": "GET /admin/dashboard",
+   "status": 200
+  },
+  {
+   "body": {
+    "confirmed_fraud_count": 0,
+    "date": "2026-12-01",
+    "decision_counts": {
+     "AUTH_REQUIRED": 0,
+     "BLOCKED": 0,
+     "HELD": 0,
+     "PROCEED": 0
+    },
+    "high_risk_blocked_count": 0,
+    "risk_detected_count": 0,
+    "timezone": "Asia/Seoul",
+    "unread_alert_count": 0
+   },
+   "request": "GET /admin/dashboard?day=2026-12-01",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Admin session required"
+   },
+   "request": "GET /admin/policy",
+   "status": 401
+  },
+  {
+   "body": {
+    "challenger_version": null,
+    "model_name": "fraud-model",
+    "registry_version": null,
+    "serving": null
+   },
+   "request": "GET /admin/models/current",
+   "status": 200
+  },
+  {
+   "body": {
+    "enabled": false,
+    "items": []
+   },
+   "request": "GET /admin/models/transitions",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Airflow API is not configured"
+   },
+   "request": "GET /admin/retraining/requests",
+   "status": 503
+  },
+  {
+   "body": {
+    "detail": "Airflow API is not configured"
+   },
+   "request": "GET /admin/retraining/requests/<id>",
+   "status": 503
+  },
+  {
+   "body": {
+    "detail": "Airflow API is not configured"
+   },
+   "request": "GET /admin/monitoring/drift",
+   "status": 503
+  },
+  {
+   "body": {
+    "detail": "Airflow API is not configured"
+   },
+   "request": "POST /admin/retraining/requests",
+   "status": 503
+  }
+ ],
+ "passkey": [
+  {
+   "body": {
+    "detail": "Demo account authentication required"
+   },
+   "request": "POST /passkeys/register/options",
+   "status": 401
+  },
+  {
+   "body": {
+    "detail": "Passkey registration is expired or already completed"
+   },
+   "request": "POST /passkeys/register/verify",
+   "status": 409
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASSKEY",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASSKEY_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Register a passkey before confirming this payment"
+   },
+   "request": "POST /transactions/1/passkey/options",
+   "status": 409
+  },
+  {
+   "body": {
+    "authentication": {
+     "attempt": 1,
+     "challenge_id": "<id>",
+     "expires_at": "2026-12-23T03:03:00+00:00",
+     "method": "PASSKEY",
+     "status": "PENDING"
+    },
+    "model_version": "1",
+    "policy_version": "v1-51-71-81",
+    "reason": "PASSKEY_REQUIRED",
+    "risk_score": 75.0,
+    "status": "AUTH_REQUIRED",
+    "transaction_id": 1
+   },
+   "request": "POST /transactions/1/passkey/retry",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Passkey request does not match this transaction"
+   },
+   "request": "POST /transactions/1/passkey/verify",
+   "status": 409
+  },
+  {
+   "body": {
+    "detail": "Invalid passkey response"
+   },
+   "request": "POST /transactions/1/passkey/verify",
+   "status": 422
+  },
+  {
+   "body": {
+    "detail": "Demo account authentication required"
+   },
+   "request": "GET /transactions/1",
+   "status": 401
+  }
+ ],
+ "routes": {
+  "paths": {
+   "/admin/alerts": {
+    "get": {
+     "parameters": [
+      {
+       "in": "query",
+       "name": "limit",
+       "required": false,
+       "schema": {
+        "default": 25,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Limit",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "query",
+       "name": "before_id",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Before Id"
+       }
+      },
+      {
+       "in": "query",
+       "name": "unread_only",
+       "required": false,
+       "schema": {
+        "default": true,
+        "title": "Unread Only",
+        "type": "boolean"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/alerts/{alert_id}/read": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "alert_id",
+       "required": true,
+       "schema": {
+        "title": "Alert Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/dashboard": {
+    "get": {
+     "parameters": [
+      {
+       "in": "query",
+       "name": "day",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "format": "date",
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Day"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/models/current": {
+    "get": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/models/transitions": {
+    "get": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    },
+    "post": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "idempotency-key",
+       "required": true,
+       "schema": {
+        "pattern": "^[0-9a-f]{32}$",
+        "title": "Idempotency-Key",
+        "type": "string"
+       }
+      }
+     ],
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransitionRequest"
+        }
+       }
+      },
+      "required": true
+     },
+     "responses": {
+      "202": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/monitoring/drift": {
+    "get": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/policy": {
+    "get": {
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      }
+     }
+    },
+    "post": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "idempotency-key",
+       "required": true,
+       "schema": {
+        "pattern": "^[0-9a-f]{32}$",
+        "title": "Idempotency-Key",
+        "type": "string"
+       }
+      }
+     ],
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PolicyChange"
+        }
+       }
+      },
+      "required": true
+     },
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/retraining/requests": {
+    "get": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    },
+    "post": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "idempotency-key",
+       "required": true,
+       "schema": {
+        "pattern": "^[0-9a-f]{32}$",
+        "title": "Idempotency-Key",
+        "type": "string"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RetrainingRequest"
+        }
+       }
+      },
+      "required": true
+     },
+     "responses": {
+      "202": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/retraining/requests/{key}": {
+    "get": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "key",
+       "required": true,
+       "schema": {
+        "pattern": "^[0-9a-f]{32}$",
+        "title": "Key",
+        "type": "string"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/transactions": {
+    "get": {
+     "parameters": [
+      {
+       "in": "query",
+       "name": "limit",
+       "required": false,
+       "schema": {
+        "default": 25,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Limit",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "query",
+       "name": "before_id",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Before Id"
+       }
+      },
+      {
+       "in": "query",
+       "name": "review_only",
+       "required": false,
+       "schema": {
+        "default": false,
+        "title": "Review Only",
+        "type": "boolean"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/admin/transactions/{transaction_id}": {
+    "get": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "query",
+       "name": "include_review",
+       "required": false,
+       "schema": {
+        "default": false,
+        "title": "Include Review",
+        "type": "boolean"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/demo/pass/{transaction_id}/{challenge_id}": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "path",
+       "name": "challenge_id",
+       "required": true,
+       "schema": {
+        "title": "Challenge Id",
+        "type": "string"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PassResult"
+        }
+       }
+      },
+      "required": true
+     },
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/health": {
+    "get": {
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      }
+     }
+    }
+   },
+   "/health/ready": {
+    "get": {
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      }
+     }
+    }
+   },
+   "/passkeys/register/options": {
+    "post": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/passkeys/register/verify": {
+    "post": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PasskeyRegistration"
+        }
+       }
+      },
+      "required": true
+     },
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions": {
+    "post": {
+     "parameters": [
+      {
+       "in": "header",
+       "name": "idempotency-key",
+       "required": true,
+       "schema": {
+        "maxLength": 128,
+        "minLength": 1,
+        "title": "Idempotency-Key",
+        "type": "string"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Payment"
+        }
+       }
+      },
+      "required": true
+     },
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}": {
+    "get": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}/email/retry": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}/email/send": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}/email/verify": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmailOTPResponse"
+        }
+       }
+      },
+      "required": true
+     },
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}/pass/retry": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}/passkey/options": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}/passkey/retry": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}/passkey/verify": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PasskeyResponse"
+        }
+       }
+      },
+      "required": true
+     },
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "EmailOTPResponse": {
+    "properties": {
+     "challenge_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Challenge Id",
+      "type": "string"
+     },
+     "code": {
+      "pattern": "^[0-9]{6}$",
+      "title": "Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "challenge_id",
+     "code"
+    ],
+    "title": "EmailOTPResponse",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "PassResult": {
+    "properties": {
+     "result": {
+      "enum": [
+       "verified",
+       "failed",
+       "unavailable"
+      ],
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "PassResult",
+    "type": "object"
+   },
+   "PasskeyRegistration": {
+    "properties": {
+     "credential": {
+      "additionalProperties": true,
+      "title": "Credential",
+      "type": "object"
+     },
+     "request_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Request Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "request_id",
+     "credential"
+    ],
+    "title": "PasskeyRegistration",
+    "type": "object"
+   },
+   "PasskeyResponse": {
+    "properties": {
+     "challenge_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Challenge Id",
+      "type": "string"
+     },
+     "credential": {
+      "additionalProperties": true,
+      "title": "Credential",
+      "type": "object"
+     }
+    },
+    "required": [
+     "challenge_id",
+     "credential"
+    ],
+    "title": "PasskeyResponse",
+    "type": "object"
+   },
+   "Payment": {
+    "properties": {
+     "amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "currency": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+     },
+     "features": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Features",
+      "type": "object"
+     }
+    },
+    "required": [
+     "amount",
+     "currency"
+    ],
+    "title": "Payment",
+    "type": "object"
+   },
+   "PolicyChange": {
+    "properties": {
+     "auth": {
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Auth",
+      "type": "integer"
+     },
+     "block": {
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Block",
+      "type": "integer"
+     },
+     "expected_id": {
+      "minimum": 1.0,
+      "title": "Expected Id",
+      "type": "integer"
+     },
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "signal": {
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Signal",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "expected_id",
+     "signal",
+     "auth",
+     "block",
+     "reason"
+    ],
+    "title": "PolicyChange",
+    "type": "object"
+   },
+   "RetrainingRequest": {
+    "properties": {
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "selected_transaction_ids": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 9007199254740991.0,
+       "type": "integer"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Selected Transaction Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "selected_transaction_ids",
+     "reason"
+    ],
+    "title": "RetrainingRequest",
+    "type": "object"
+   },
+   "TransitionRequest": {
+    "properties": {
+     "action": {
+      "enum": [
+       "promote",
+       "rollback"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "expected_version": {
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "title": "Expected Version",
+      "type": "string"
+     },
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "target_version": {
+      "anyOf": [
+       {
+        "pattern": "^[1-9][0-9]{0,19}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Version"
+     }
+    },
+    "required": [
+     "action",
+     "expected_version",
+     "reason"
+    ],
+    "title": "TransitionRequest",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ }
+}
