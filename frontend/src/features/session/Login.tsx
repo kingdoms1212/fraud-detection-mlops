@@ -18,7 +18,7 @@ export function Login({
       <div className="login-story">
         <div className="brand">
           <ShieldCheck />
-          FraudOps<span>CONSOLE</span>
+          fraud-detection-mlops<span>CONSOLE</span>
         </div>
         <div>
           <span className="eyebrow">INTELLIGENT FRAUD OPERATIONS</span>
@@ -42,7 +42,7 @@ export function Login({
         <div className="login-box">
           <span className="eyebrow">WELCOME BACK</span>
           <h2>관리자 로그인</h2>
-          <p className="muted">FraudOps 운영 콘솔에 접속합니다.</p>
+          <p className="muted">fraud-detection-mlops 운영 콘솔에 접속합니다.</p>
           <form
             onSubmit={async (e) => {
               e.preventDefault();

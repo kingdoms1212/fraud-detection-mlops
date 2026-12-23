@@ -22,7 +22,7 @@ def notify_action_needed(report, run_id):
         return {'sent': False, 'reason': 'mail_not_configured'}
     lines = [f'- {item["field"]}: PSI {item["value"]}' for item in fields]
     try:
-        send_mail(to=recipient, subject=f'[FraudOps] 모델 {report["model_version"]} 분포 변화 확인 필요', body='\n'.join([
+        send_mail(to=recipient, subject=f'[fraud-detection-mlops] 모델 {report["model_version"]} 분포 변화 확인 필요', body='\n'.join([
             f'최근 거래 분포가 기준 기간과 달라졌습니다. 조치 기준 PSI {report["psi_policy"]["action"]}', *lines, '',
             '관리자 화면의 드리프트 메뉴에서 확인한 뒤 재학습을 요청할 수 있습니다. 자동으로 재학습하지 않습니다.',
             f'Run ID: {run_id}']))

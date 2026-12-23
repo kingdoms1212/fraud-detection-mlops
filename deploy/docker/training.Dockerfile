@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# FraudOps 최초 학습 이미지 (pipelines/training)
+# fraud-detection-mlops 최초 학습 이미지 (pipelines/training)
 # 빌드:  docker build -f deploy/docker/training.Dockerfile -t fraudops-training:local .  (저장소 루트)
 # 실행:  README.md "Docker 로 재현" 참고. 원본 데이터는 이미지에 넣지 않고 /data/raw 로 마운트한다.
 FROM python:3.13-slim

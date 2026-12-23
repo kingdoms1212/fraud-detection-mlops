@@ -100,7 +100,7 @@ export function Console(p: ConsoleProps) {
     <div className="o-app">
       <aside className="o-side">
         <Link className="o-logo" to="/admin">
-          <i>F</i>FraudOps
+          <i>F</i>fraud-detection-mlops
         </Link>
         <div className="o-grp">운영</div>
         <nav>
@@ -233,7 +233,7 @@ export function Console(p: ConsoleProps) {
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
         <footer className="o-foot">
-          FraudOps · 조회 기준 Asia/Seoul · <span className="o-tag live">연결됨</span> 서버 응답{' '}
+          fraud-detection-mlops · 조회 기준 Asia/Seoul · <span className="o-tag live">연결됨</span> 서버 응답{' '}
           <span className="o-tag example">예시</span> 설명용 자료 <span className="o-tag backend">미연동</span> 아직
           연결되지 않은 기능
         </footer>

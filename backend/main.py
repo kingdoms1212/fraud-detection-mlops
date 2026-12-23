@@ -51,7 +51,7 @@ def create_app(*, database=None, scorer=None, admin_sessions=None, airflow=None)
             scorer.close()
         database.engine.dispose()
 
-    app = FastAPI(title="FraudOps backend", lifespan=lifespan)
+    app = FastAPI(title="fraud-detection-mlops backend", lifespan=lifespan)
     install_error_handlers(app)
 
     if admin_sessions is None:

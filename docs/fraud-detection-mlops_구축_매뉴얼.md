@@ -1,4 +1,4 @@
-# FraudOps 구축 매뉴얼
+# fraud-detection-mlops 구축 매뉴얼
 
 작성 서정길 · 2026-12-21
 
@@ -73,11 +73,11 @@ flowchart LR
 
 데이터는 Kaggle에서 대회 규칙에 동의한 뒤 받습니다. 원본 파일은 수정하지 말고, 저장소에 올리지 않습니다.
 
-명령은 모두 **PowerShell**에서 실행합니다. 따로 적지 않으면 위치는 저장소 폴더(`fraudops-mlops`)입니다.
+명령은 모두 **PowerShell**에서 실행합니다. 따로 적지 않으면 위치는 저장소 폴더(`fraud-detection-mlops`)입니다.
 
 ```powershell
-git clone https://github.com/GitJANG961013/fraudops-mlops.git
-cd fraudops-mlops
+git clone https://github.com/kingdoms1212/fraud-detection-mlops.git
+cd fraud-detection-mlops
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements/backend.txt -e packages/fraud_core
 ```

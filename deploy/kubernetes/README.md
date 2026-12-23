@@ -1,4 +1,4 @@
-# FraudOps Docker Desktop Kubernetes
+# fraud-detection-mlops Docker Desktop Kubernetes
 
 Docker Desktop의 `docker-desktop` 컨텍스트와 `fraudops-local` 네임스페이스를 사용한다. 이 PC의 기존 MySQL, MLflow 테스트 Registry, 테스트 SMTP를 사용한다.
 

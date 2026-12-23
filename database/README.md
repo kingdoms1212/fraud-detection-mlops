@@ -1,4 +1,4 @@
-# FraudOps MySQL 구성
+# fraud-detection-mlops MySQL 구성
 
 2026-12-11 준비. 대상 스키마 `fraudops`, MySQL 8.4.
 원본 CSV 파일은 로컬에서 보관합니다. 기존 로컬 MySQL에서는 원본 5개 테이블의 총 1,890,062건, 거래 ID 범위와 거래 금액 합계를 확인했습니다. 최초 스키마 적용과 샘플 검증 결과는 [SETUP_RESULT.md](SETUP_RESULT.md)에 있습니다.

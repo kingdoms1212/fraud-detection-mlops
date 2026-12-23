@@ -1,4 +1,4 @@
-# FraudOps 모델 컨테이너 인수인계 가이드
+# fraud-detection-mlops 모델 컨테이너 인수인계 가이드
 
 대상은 최초 학습 담당 서정길님, 재학습 담당 신경호님, 백엔드·배포 담당 장기욱님입니다. 학습·재학습 컨테이너는 모델을 만들고 MLflow에 등록합니다. FastAPI 컨테이너가 등록 모델을 불러와 위험 점수를 계산하고 결제 정책을 적용합니다.
 
@@ -38,7 +38,7 @@ docker load -i fraudops-training.tar
 | 81점 이상 | 해당 거래 즉시 차단 및 관리자 알림 |
 | 점수 계산 실패·시간 초과 | 결제 보류 및 원인 기록 |
 
-모델의 원점수 범위는 0~1입니다. API는 0~100점으로 표시하고 백엔드는 원점수 0.71과 0.81로 비교합니다. 학습 보고서의 실험 임계값은 함께 전달하되, 운영 정책 변경은 팀 합의로 별도 결정합니다. 사기 탐지 건수와 사후 확정 사기 건수도 구분해 집계합니다. [백엔드 운영 정책](FraudOps_백엔드_운영정책_초안.md)
+모델의 원점수 범위는 0~1입니다. API는 0~100점으로 표시하고 백엔드는 원점수 0.71과 0.81로 비교합니다. 학습 보고서의 실험 임계값은 함께 전달하되, 운영 정책 변경은 팀 합의로 별도 결정합니다. 사기 탐지 건수와 사후 확정 사기 건수도 구분해 집계합니다. [백엔드 운영 정책](fraud-detection-mlops_백엔드_운영정책_초안.md)
 
 ## 최초 학습 담당 · 서정길님
 
@@ -77,7 +77,7 @@ docker load -i fraudops-training.tar
 docker build --build-context ml-preprocessing=./ml/preprocessing --tag fraudops-backend:local ./backend
 ```
 
-MLflow 연동 시 장애 대응, 데이터 누락 방지, 비밀값 관리는 [MLflow 데이터 누락 방지·예외 처리](FraudOps_MLflow_데이터_누락과_예외처리.md)를 참고합니다.
+MLflow 연동 시 장애 대응, 데이터 누락 방지, 비밀값 관리는 [MLflow 데이터 누락 방지·예외 처리](fraud-detection-mlops_MLflow_데이터_누락과_예외처리.md)를 참고합니다.
 
 ### 전달 메시지 예시
 

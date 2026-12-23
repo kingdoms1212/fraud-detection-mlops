@@ -63,6 +63,6 @@ def test_checkout_deliver_keeps_otp_message(monkeypatch):
     monkeypatch.setattr(email_otp, "send_mail", send)
     EmailOTP(flow=None)._deliver(42, "123456")
     send.assert_called_once_with(
-        to="checkout@example.test", subject="FraudOps 결제 인증번호",
+        to="checkout@example.test", subject="fraud-detection-mlops 결제 인증번호",
         body="거래 42의 인증번호는 123456입니다. 결제 화면의 남은 시간 안에 입력하세요.",
     )

@@ -36,7 +36,7 @@ class EmailOTP:
         return hmac.digest(self.token, f"email-payment:{challenge_id}:{code}".encode(), "sha256")
 
     def _deliver(self, transaction_id, code):
-        send_mail(to=self.recipient.addr_spec, subject="FraudOps 결제 인증번호",
+        send_mail(to=self.recipient.addr_spec, subject="fraud-detection-mlops 결제 인증번호",
                   body=f"거래 {transaction_id}의 인증번호는 {code}입니다. 결제 화면의 남은 시간 안에 입력하세요.")
 
     def send(self, transaction_id, account_id, *, retry=False):

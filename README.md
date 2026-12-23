@@ -1,4 +1,4 @@
-# FraudOps
+# fraud-detection-mlops
 
 카드 결제의 사기 위험을 평가해 추가 인증이나 차단을 적용하고, 관리자가 재학습 결과를 바탕으로 운영 모델을 선택하는 이상거래 탐지 시스템(FDS)입니다.
 
@@ -32,7 +32,7 @@
 
 ### 1-1. 프로젝트 소개
 
-FraudOps는 **사기 거래를 놓치는 경우를 줄이면서, 정상 거래가 잘못 차단되는 부담을 최소화**하기 위한 카드 결제 이상거래 탐지 시스템입니다. 거래마다 위험 점수를 산출하고, 위험 수준에 따라 추가 인증이나 결제 차단을 적용합니다.
+fraud-detection-mlops는 **사기 거래를 놓치는 경우를 줄이면서, 정상 거래가 잘못 차단되는 부담을 최소화**하기 위한 카드 결제 이상거래 탐지 시스템입니다. 거래마다 위험 점수를 산출하고, 위험 수준에 따라 추가 인증이나 결제 차단을 적용합니다.
 
 모델을 비교할 때는 **실제 사기를 얼마나 찾아냈는지**와 **정상 거래를 얼마나 잘못 차단했는지**를 함께 봅니다. 관리자는 이 결과를 바탕으로 현재 모델을 유지할지, 재학습한 후보 모델로 전환할지 결정합니다.
 
@@ -48,7 +48,7 @@ FraudOps는 **사기 거래를 놓치는 경우를 줄이면서, 정상 거래�
 ### 1-3. 저장소 구성
 
 ```text
-fraudops-mlops/
+fraud-detection-mlops/
 ├── packages/fraud_core/  # 학습·재학습·서빙이 함께 쓰는 전처리, 점수 구간, 평가, 예측기
 ├── pipelines/
 │   ├── training/         # 최초 학습·모델 선정, 실험
@@ -107,24 +107,24 @@ XGBoost의 승인 판정은 pandas 버전에 따라 달라졌습니다. 주소�
 
 ### 2-2. 아키텍처와 기술 스택
 
-#### 결제 흐름에서 FraudOps의 위치
+#### 결제 흐름에서 fraud-detection-mlops의 위치
 
-일반 카드 결제에서 PG사는 쇼핑몰의 승인 요청을 카드사에 전달합니다. FraudOps는 이 **승인 요청 전에 거래 위험을 확인하는 단계**를 모의 결제로 구현했습니다. [토스페이먼츠 개발자센터 · PG 결제 흐름](https://docs.tosspayments.com/resources/glossary/pg#pg-결제-흐름)
+일반 카드 결제에서 PG사는 쇼핑몰의 승인 요청을 카드사에 전달합니다. fraud-detection-mlops는 이 **승인 요청 전에 거래 위험을 확인하는 단계**를 모의 결제로 구현했습니다. [토스페이먼츠 개발자센터 · PG 결제 흐름](https://docs.tosspayments.com/resources/glossary/pg#pg-결제-흐름)
 
-![쇼핑몰이 FraudOps에 거래 정보를 보내 판정 결과를 받고, 진행 가능한 거래만 PG사를 거쳐 카드사에 승인 요청하는 관계도](docs/evaluation/fraudops-pg-relationship.png)
+![쇼핑몰이 fraud-detection-mlops에 거래 정보를 보내 판정 결과를 받고, 진행 가능한 거래만 PG사를 거쳐 카드사에 승인 요청하는 관계도](docs/evaluation/fraud-detection-mlops-pg-relationship.png)
 
-쇼핑몰이 거래 정보를 보내면 **FraudOps가 쇼핑몰에 `진행`, `이메일 추가 인증`, `차단` 중 하나를 반환**합니다. 실제 결제에 적용할 경우 쇼핑몰은 진행 판정을 받았거나 추가 인증에 성공한 거래만 PG에 승인 요청을 보냅니다. 그림의 점선은 이 실제 승인 경로를 설명하기 위한 참고 흐름입니다.
+쇼핑몰이 거래 정보를 보내면 **fraud-detection-mlops가 쇼핑몰에 `진행`, `이메일 추가 인증`, `차단` 중 하나를 반환**합니다. 실제 결제에 적용할 경우 쇼핑몰은 진행 판정을 받았거나 추가 인증에 성공한 거래만 PG에 승인 요청을 보냅니다. 그림의 점선은 이 실제 승인 경로를 설명하기 위한 참고 흐름입니다.
 
 #### 운영 흐름
 
-![FraudOps 운영 흐름. 모의 결제와 위험 판정, 확정 거래 조회, 재학습 후보 평가와 관리자 검토](docs/evaluation/fraudops-operating-flow.png)
+![fraud-detection-mlops 운영 흐름. 모의 결제와 위험 판정, 확정 거래 조회, 재학습 후보 평가와 관리자 검토](docs/evaluation/fraud-detection-mlops-operating-flow.png)
 
 1. **결제 시점** — FastAPI가 운영 모델로 거래의 위험 점수를 계산하고, 결제 판정과 사유를 거래 ID에 연결해 저장합니다.
 2. **결제 이후** — Airflow가 확정 거래를 읽어 재학습 조건을 확인합니다. 조건을 충족하면 새 후보를 학습해 운영 모델과 비교합니다. 후보 승인, 운영 반영, 복구는 [재학습 운영모델 교체 기준](#재학습-운영모델-교체-기준)에 정리했습니다.
 
 #### 결제 판정 기준
 
-유사 결제 사기 탐지 서비스의 공개 정책을 검토했습니다. 서비스마다 위험 점수의 산정 방식과 추가 인증·차단 조건이 달라, FraudOps의 PG 승인 요청 전 판정에 그대로 적용할 수 있는 임계값은 확인하지 못했습니다. 그래서 **51·71·81점을 시연용 초기 기준**으로 정하고, 이후 v1 모델의 **평가 거래 58,731건(IEEE-CIS 162~182일차)**으로 각 구간을 검토했습니다. 중간 위험 구간에는 정상 거래도 87건 있어 고객에게 추가 인증 기회를 주고, 가장 높은 구간에서 즉시 차단합니다. [유사 서비스 정책 사례](docs/evaluation/feedback-round-1/threshold-policy.md#다른-서비스와-논문은-어떻게-잡나) · [점수 구간별 평가 결과](docs/evaluation/feedback-round-1/threshold-policy.md#3-4-데이터의-점수-분포)
+유사 결제 사기 탐지 서비스의 공개 정책을 검토했습니다. 서비스마다 위험 점수의 산정 방식과 추가 인증·차단 조건이 달라, fraud-detection-mlops의 PG 승인 요청 전 판정에 그대로 적용할 수 있는 임계값은 확인하지 못했습니다. 그래서 **51·71·81점을 시연용 초기 기준**으로 정하고, 이후 v1 모델의 **평가 거래 58,731건(IEEE-CIS 162~182일차)**으로 각 구간을 검토했습니다. 중간 위험 구간에는 정상 거래도 87건 있어 고객에게 추가 인증 기회를 주고, 가장 높은 구간에서 즉시 차단합니다. [유사 서비스 정책 사례](docs/evaluation/feedback-round-1/threshold-policy.md#다른-서비스와-논문은-어떻게-잡나) · [점수 구간별 평가 결과](docs/evaluation/feedback-round-1/threshold-policy.md#3-4-데이터의-점수-분포)
 
 | 위험 점수 | 결제 처리 | 평가 거래 | 실제 사기 비율 |
 | --- | --- | ---: | ---: |
@@ -177,7 +177,7 @@ XGBoost의 승인 판정은 pandas 버전에 따라 달라졌습니다. 주소�
 
 ### 2-3 관리자 대시보드
 
-FraudOps 운영 콘솔은 모의 결제에서 발생한 거래를 **하나의 거래 ID**로 추적합니다. 결제 화면에는 진행 여부와 추가 인증 상태가 표시됩니다. 관리자는 대시보드와 알림에서 거래 상세를 열어 판정 사유, 모델·정책 버전, 최근 인증 결과를 조회합니다.
+fraud-detection-mlops 운영 콘솔은 모의 결제에서 발생한 거래를 **하나의 거래 ID**로 추적합니다. 결제 화면에는 진행 여부와 추가 인증 상태가 표시됩니다. 관리자는 대시보드와 알림에서 거래 상세를 열어 판정 사유, 모델·정책 버전, 최근 인증 결과를 조회합니다.
 
 #### 관제 흐름
 
@@ -307,7 +307,7 @@ flowchart LR
 
 ### 2-4 코드 구조와 변경점
 
-2026년 12월 23일에 폴더를 하는 일에 따라 다시 나누고, 끊겨 있던 기능을 이었습니다. 기존 API의 응답과 운영 모델 v1의 점수는 바뀌지 않았습니다. [변경 정리 PDF](docs/code-structure/FraudOps_코드_구조_변경_정리.pdf)
+2026년 12월 23일에 폴더를 하는 일에 따라 다시 나누고, 끊겨 있던 기능을 이었습니다. 기존 API의 응답과 운영 모델 v1의 점수는 바뀌지 않았습니다. [변경 정리 PDF](docs/code-structure/fraud-detection-mlops_코드_구조_변경_정리.pdf)
 
 #### 변경 전과 후
 
@@ -355,7 +355,7 @@ flowchart LR
 
 ### 3-1 배포
 
-처음 설치한다면 [구축 매뉴얼](docs/FraudOps_구축_매뉴얼.md)을 따라 진행합니다. 로컬 실행부터 모델 학습, MySQL, Kubernetes 배포, Airflow 재학습까지 단계별 명령과 정상 결과를 정리했습니다.
+처음 설치한다면 [구축 매뉴얼](docs/fraud-detection-mlops_구축_매뉴얼.md)을 따라 진행합니다. 로컬 실행부터 모델 학습, MySQL, Kubernetes 배포, Airflow 재학습까지 단계별 명령과 정상 결과를 정리했습니다.
 
 Docker Desktop의 단일 노드 Kubernetes에서 프론트엔드, FastAPI, Redis, Airflow를 배포했습니다. 프론트엔드의 관리자·결제 API 요청은 Kubernetes Service를 거쳐 준비 상태인 FastAPI 파드로 전달됩니다. FastAPI Deployment는 복제본을 **2개** 유지합니다.
 
@@ -417,7 +417,7 @@ Airflow는 조회·검사·학습 단계에 시간 제한을 두고, DB 연결�
 
 ### 4-2 한계와 발전 가능성
 
-![FraudOps AS-IS와 TO-BE. 과거 거래와 모의 결제 검증에서 PG·카드사 테스트 환경 검증으로, 전체 평가 거래의 모델 비교에서 새 사기 패턴별 재학습 검증으로 확장하는 계획](docs/evaluation/fraudops-as-is-to-be.png)
+![fraud-detection-mlops AS-IS와 TO-BE. 과거 거래와 모의 결제 검증에서 PG·카드사 테스트 환경 검증으로, 전체 평가 거래의 모델 비교에서 새 사기 패턴별 재학습 검증으로 확장하는 계획](docs/evaluation/fraud-detection-mlops-as-is-to-be.png)
 
 ## 5. 참조 문서
 
@@ -434,7 +434,7 @@ Airflow는 조회·검사·학습 단계에 시간 제한을 두고, DB 연결�
 
 | 목적 | 참조 파일 | 확인할 내용 |
 | --- | --- | --- |
-| 처음부터 설치하고 실행 | [구축 매뉴얼](docs/FraudOps_구축_매뉴얼.md) | 단계별 설치 명령, 정상 결과, 문제 해결 |
+| 처음부터 설치하고 실행 | [구축 매뉴얼](docs/fraud-detection-mlops_구축_매뉴얼.md) | 단계별 설치 명령, 정상 결과, 문제 해결 |
 | 결제 판정과 데이터 구조 확인 | [결제 판정 규칙](backend/features/payments/decision.py) · [서비스 DB 스키마](database/003_service_schema_draft.sql) | 위험 점수별 판정 정책, 거래·예측·판정·확정 라벨 테이블 |
 | 모델 서빙 입력 확인 | [모델 입력 계약](docs/ml/input-contract.md) · [서빙 예측기](packages/fraud_core/src/fraud_core/serving/predictor.py) | 거래 입력의 필수 필드, 전처리와 샘플 점수 검증 방식 |
 | 재학습 요청과 비교 수치 확인 | [재학습 DAG](airflow/dags/fraudops_retraining.py) · [비교 수치 JSON](docs/evaluation/kyeongho-policy-amount-results.json) | 학습·생략·결과 확정 태스크와 기존 평가 데이터에서 재집계한 미탐 금액·혼동행렬 |

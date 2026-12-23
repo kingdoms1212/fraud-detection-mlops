@@ -122,7 +122,7 @@ def _claim_alert(run_id):
 
 
 def _alert_text(*, dag_id, run_id, task_id, fields, log_url, lead):
-    subject = f'[FraudOps 파이프라인 장애] {dag_id} 최종 실패 · {fields["error_code"]}'
+    subject = f'[fraud-detection-mlops 파이프라인 장애] {dag_id} 최종 실패 · {fields["error_code"]}'
     body = '\n'.join([
         lead,
         f'DAG ID: {dag_id}',

@@ -1,4 +1,4 @@
-# FraudOps 프론트 연동 인수인계
+# fraud-detection-mlops 프론트 연동 인수인계
 
 현재 추가 인증 연동 범위는 [결제 이메일 인증](email-checkout.md)입니다. 패스키는 후속 보안 과제로 관리합니다. 아래 `PASS_MOCK` 설명은 기존 모의 서버에서 결제 화면을 검증할 때 사용합니다.
 

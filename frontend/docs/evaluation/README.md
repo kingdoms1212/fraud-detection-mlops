@@ -16,7 +16,7 @@
 | 평가 데이터 구간·건수·원본 ID | 백엔드가 LAN 인스턴스에 넣어 둔 v1 샘플 3건. 거래 3 = 고위험 샘플(원본 TransactionID 3343244) |
 | 테스트 입력·재현 명령 | `$env:FRAUDOPS_API_ORIGIN='http://<팀 LAN 테스트 서버>:8000'; npm run dev` 후 fraudops 로그인. 결제: `send_payment_samples.ps1` (키는 실행 시 입력, 파일에 저장 안 함) |
 | 거래 ID / 알림 ID / DAG run ID | transaction_id 3·4·5 / alert_id 3·5 / 해당 없음 |
-| 기대 결과 | 인수인계 문서(FraudOps 프론트 연동 인수인계)의 API 기대 결과 표와 연동 검증 순서 |
+| 기대 결과 | 인수인계 문서(fraud-detection-mlops 프론트 연동 인수인계)의 API 기대 결과 표와 연동 검증 순서 |
 | 실제 결과·HTTP 상태 | 아래 단계별 표 |
 | 원본 응답·로그·캡처·실험 링크 | 이 폴더의 PNG 파일 |
 | 판단 근거·남은 작업 | 아래 "남은 작업" |

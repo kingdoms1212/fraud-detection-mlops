@@ -1,4 +1,4 @@
-"""Apply the FraudOps local stack to the Docker Desktop Kubernetes context."""
+"""Apply the fraud-detection-mlops local stack to the Docker Desktop Kubernetes context."""
 
 import argparse
 import base64
@@ -41,7 +41,7 @@ def load_kind_images():
             finally:
                 archive.stdout.close()
             if archive.wait():
-                raise RuntimeError(f'Could not export the FraudOps images for {name}')
+                raise RuntimeError(f'Could not export the fraud-detection-mlops images for {name}')
 
 
 def read_env(path, prefix):

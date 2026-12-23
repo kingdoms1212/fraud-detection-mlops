@@ -63,7 +63,7 @@ class Passkeys:
                 challenge=challenge, expires_at=now + timedelta(minutes=3),
             ))
             options = generate_registration_options(
-                rp_id=self.rp_id, rp_name="FraudOps", user_id=account_id.encode(), user_name=account_id,
+                rp_id=self.rp_id, rp_name="fraud-detection-mlops", user_id=account_id.encode(), user_name=account_id,
                 challenge=challenge, timeout=180_000, exclude_credentials=self._descriptors(db, account_id),
                 authenticator_selection=AuthenticatorSelectionCriteria(
                     resident_key=ResidentKeyRequirement.REQUIRED,

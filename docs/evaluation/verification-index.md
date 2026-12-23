@@ -1,4 +1,4 @@
-# FraudOps 검증 근거
+# fraud-detection-mlops 검증 근거
 
 [프로젝트 README](../../README.md)
 

@@ -101,7 +101,7 @@ class FinalFailureAlertTests(unittest.TestCase):
         self.assertEqual(len(self.mailer.sent), 1)
         mail = self.mailer.sent[0]
         self.assertEqual(mail['to'], 'ops@example.test')
-        self.assertIn('[FraudOps 파이프라인 장애]', mail['subject'])
+        self.assertIn('[fraud-detection-mlops 파이프라인 장애]', mail['subject'])
         for field in ('fraudops_retraining', 'manual__2026-12-21T03:00:00+00:00', 'check_data',
                       'input_validation', 'ValueError', 'http://airflow/log/1'):
             self.assertIn(field, mail['body'])
