@@ -23,7 +23,7 @@
 16. [`014_model_transitions.sql`](014_model_transitions.sql): 관리자 모델 승격·복구 요청과 처리 상태를 기록합니다.
 17. [`015_score_policies.sql`](015_score_policies.sql): 결제 임계값의 변경 이력을 저장하고 초기값 51·71·81점을 등록합니다. **새 백엔드를 배포하기 전에** 대상 DB에 적용합니다.
 
-`015` 적용 후 FastAPI 계정에 `fraudops.score_policies`의 `SELECT`, `INSERT`를, Airflow 계정에 `SELECT`를 부여합니다. 백엔드 교체 전에 각 서비스가 실제 사용하는 계정으로 최신 정책 행을 조회해 확인합니다. [Kubernetes 배포 순서](../infrastructure/kubernetes/README.md#시작) · [정책 API 계약](../backend/docs/score-policy.md)
+`015` 적용 후 FastAPI 계정에 `fraudops.score_policies`의 `SELECT`, `INSERT`를, Airflow 계정에 `SELECT`를 부여합니다. 백엔드 교체 전에 각 서비스가 실제 사용하는 계정으로 최신 정책 행을 조회해 확인합니다. [Kubernetes 배포 순서](../deploy/kubernetes/README.md#시작) · [정책 API 계약](../backend/docs/score-policy.md)
 
 SQL 파일은 Workbench에서 열어 전체 실행합니다. 스키마는 미리 생성되어 있어야 합니다.
 `CREATE TABLE IF NOT EXISTS`는 기존 테이블을 변경하거나 검증하지 않습니다. 다른 환경에서는 기존 구조부터 비교하세요.

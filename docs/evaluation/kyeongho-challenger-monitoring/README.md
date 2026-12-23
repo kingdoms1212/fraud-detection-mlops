@@ -20,9 +20,9 @@ python /opt/airflow/dags/fraudops_retraining_registry.py ./snapshot ./candidate 
   --artifacts-root "${FRAUDOPS_MODEL_ARTIFACTS:?set serving artifact path}"
 ```
 
-등록 명령은 서버에서 실행해야 합니다. 반환값의 `self_check.n_samples`가 5이고 `max_abs_diff`가 허용 오차 이내인지 확인한 뒤 기욱님에게 성공 여부를 전달합니다. 팀 Registry의 숫자 버전과 Run ID는 실행 후 확인할 수 있습니다. 3번 승격·복구 검증은 후보 인수 후 백엔드에서 진행합니다. [등록 코드](../../../airflow/dags/fraudops_retraining_registry.py)
+등록 명령은 서버에서 실행해야 합니다. 반환값의 `self_check.n_samples`가 5이고 `max_abs_diff`가 허용 오차 이내인지 확인한 뒤 기욱님에게 성공 여부를 전달합니다. 팀 Registry의 숫자 버전과 Run ID는 실행 후 확인할 수 있습니다. 3번 승격·복구 검증은 후보 인수 후 백엔드에서 진행합니다. [등록 코드](../../../pipelines/retraining/registry.py)
 
-팀 Airflow에서 실행한 등록 결과와 테스트 DB 조회 상태는 백엔드 검증 문서에 기록했습니다. [서버 등록 결과와 `self_check`](../../../infrastructure/kubernetes/evidence/backend-challenger-registration.md)
+팀 Airflow에서 실행한 등록 결과와 테스트 DB 조회 상태는 백엔드 검증 문서에 기록했습니다. [서버 등록 결과와 `self_check`](../../../deploy/kubernetes/evidence/backend-challenger-registration.md)
 
 ## 5번 고정 백테스트 집계
 

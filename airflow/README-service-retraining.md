@@ -57,7 +57,6 @@ DB 연결과 배포 설정은 백엔드 담당자가 주입한다. 계정은 SEL
 | FRAUDOPS_DB_NAME | DB명. 생략 시 fraudops |
 | FRAUDOPS_DB_USER / FRAUDOPS_DB_PASSWORD | 읽기 전용 계정 |
 | FRAUDOPS_RETRAIN_OUTPUT | 요청·상태·스냅샷·결과 영속 저장 경로 |
-| FRAUDOPS_ML_SOURCE | 컨테이너에서 공용 ml/을 읽을 경로 |
 | FRAUDOPS_TRAIN_START | 학습 시작 UTC 시각. 포함 |
 | FRAUDOPS_TRAIN_END | 학습 종료 UTC 시각. 제외, 선택 구간 시작 |
 | FRAUDOPS_CALIBRATION_END | 선택 종료 UTC 시각. 제외, 평가 구간 시작 |
@@ -125,7 +124,7 @@ fetch_transactions는 입력 검증과 조회, check_data는 거래·라벨·건
 
 ## 실행 방법
 
-현재 코드를 dags에, 공용 ml/을 FRAUDOPS_ML_SOURCE에 배치하고 requirements-retraining.txt를 설치한다. Dockerfile.retraining의 COPY 패턴은 신규 service/admin/contract 모듈도 포함한다. 2026-12-15 XGBoost 호환성 수정 이미지는 fraudops-retraining:xgb-contract-20261215이며, 이미지 내부 코드로 피처 계약을 포함한 테스트 43개와 합성 Registry 시험을 확인했다. [호환성 검증 보고서](../docs/evaluation/kyeongho-xgboost-compatibility.md)를 참고한다. 실제 팀 DB·공유 MLflow·백엔드 이미지의 연결 검증은 별도다.
+`deploy/docker/airflow-runtime.Dockerfile`로 만든 이미지에 DAG, `pipelines`, `fraud_core`가 모두 들어 있다. 2026-12-15 XGBoost 호환성 수정 이미지는 fraudops-retraining:xgb-contract-20261215이며, 이미지 내부 코드로 피처 계약을 포함한 테스트 43개와 합성 Registry 시험을 확인했다. [호환성 검증 보고서](../docs/evaluation/kyeongho-xgboost-compatibility.md)를 참고한다. 실제 팀 DB·공유 MLflow·백엔드 이미지의 연결 검증은 별도다.
 
 PowerShell에서 환경 변수와 입력 JSON을 준비한 후 실행한다.
 
@@ -137,7 +136,7 @@ airflow dags test fraudops_retraining 2026-12-14 --conf $conf
 운영에서는 같은 conf로 fraudops_retraining DAG를 트리거한다. 백엔드가 받은 실제 DAG Run ID를 요청 ID에 연결한다. 로컬 직접 검증이 필요하면 service_request 내부 객체만 request-4.json에 저장한 뒤 다음을 실행할 수도 있다. 직접 실행은 DB 조회·동일 처리 함수를 사용하지만 Airflow DAG 실행 증빙과는 구분한다.
 
 ```text
-python airflow/dags/fraudops_retraining_service.py --request-file request-4.json --output <결과경로> --run-id verify-transaction-4
+python -m pipelines.retraining.service_request --request-file request-4.json --output <결과경로> --run-id verify-transaction-4
 ```
 
 ## 재실행과 결과 확인
@@ -159,3 +158,15 @@ python airflow/dags/fraudops_retraining_service.py --request-file request-4.json
 백엔드가 전달한 기존 720314c 실행 자료에서 거래 4번 label_pending 제외, 신규 확정·사기 0건, 부족 10,000건·300건과 생략을 확인했다. 해당 원본의 저장소 추가 커밋은 이후 되돌려져 현재 main에 없으며 전달받은 첨부를 로컬 보관 중이다. 새 6개 태스크로 팀 환경을 갱신한 뒤에는 finalize_result 조회까지 확인한다. 경호 환경에서 실제 DB에 독립 접속한 결과는 없다.
 
 현재는 미확정 서비스 ID 4를 구성한 모의 데이터에서 검증했다. evidence_source=injected_fixture로 명시했으며 실제 DB 측정값과 구분했다. [검증 결과](../docs/evaluation/kyeongho-service-retraining.md)
+
+## 결과 확인 후 후보 등록
+
+학습은 후보를 등록하지 않는다. 관리자가 비교 결과를 보고 승인하면 백엔드가 `fraudops_candidate_registration` DAG를 실행한다.
+
+| 상황 | 결과 |
+| --- | --- |
+| 비교를 통과한 추천 후보를 승인 | MLflow에 새 버전으로 등록하고 `@challenger`를 지정. 승인자와 사유는 버전 태그에 기록. `@champion`은 그대로 |
+| 비교 뒤 점수 기준이 바뀜 | 등록하지 않고 `score_policy_changed` 반환 |
+| 비교 뒤 운영 모델이 바뀜 | 등록하지 않고 `champion_changed` 반환 |
+
+결과의 `segments`는 금액·상품·신원 정보·카드 주소별 건수, `case_changes`는 기준 모델의 오판 중 고쳐진 건수와 새로 생긴 건수, `versions`는 코드 커밋·라이브러리·입력 파일 해시다. 같은 값이 MLflow 태그와 서빙 묶음의 `meta.json`에도 남는다. 묶음별 결과는 승인 조건에 넣지 않는다.

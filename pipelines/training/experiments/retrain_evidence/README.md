@@ -1,10 +1,10 @@
 # 재학습 후보 비교 실험 (2026-12-14, 서정길)
 
-결과서: [`docs/evaluation/02-retrain-model-evidence.md`](../../../docs/evaluation/02-retrain-model-evidence.md) · PDF [`02-retrain-model-evidence.pdf`](../../../docs/evaluation/02-retrain-model-evidence.pdf)
+결과서: [`docs/evaluation/02-retrain-model-evidence.md`](../../../../docs/evaluation/02-retrain-model-evidence.md) · PDF [`02-retrain-model-evidence.pdf`](../../../../docs/evaluation/02-retrain-model-evidence.pdf)
 
 ## 무엇을 하는 실험인가
 현재 운영 모델 v1(MLflow `fraud-model` 버전 1, LightGBM, 1~101일 학습)과 재학습 후보들을
-**같은 테스트 거래(162~182일, 58,731건)** 에서 채점하고 `ml/training/evaluate.py approve()` 로 판정한다.
+**같은 테스트 거래(162~182일, 58,731건)** 에서 채점하고 `fraud_core.evaluation.approve()` 로 판정한다.
 
 | 구간 | 거래일 | 용도 |
 |---|---|---|
@@ -24,7 +24,7 @@
 | `plots.py` | 그래프 생성 |
 | `results/results.json` | 전체 지표 (구간별 건수, policy_metrics, approve 사유, 튜닝 그리드) |
 
-## 실행 (ml/requirements.txt + torch, xgboost)
+## 실행 (requirements/training.txt, torch.txt. 저장소 루트에서 PYTHONPATH=.)
 ```bash
 # 인자: 저장소 루트, 원본 폴더(train_transaction.csv.gz, train_identity.csv), v1 묶음(fraudops-model-v1.zip 푼 폴더), 출력 폴더
 python run_exp.py  <repo> <raw> <v1_bundle> <out>    # 약 19분 (4코어)
@@ -32,6 +32,6 @@ python run_xgb.py  <repo> <raw> <out>                 # 약 5분
 python run_tune.py <repo> <raw> <out>                 # 약 75분
 python plots.py    <out> <그림 폴더>
 ```
-- 원본 CSV·점수 parquet 은 커밋하지 않는다 (`ml/.gitignore`).
+- 원본 CSV·점수 parquet 은 커밋하지 않는다 (`pipelines/training/.gitignore`).
 - `run_exp.py` 는 시작 시 v1 검증 AP 0.6663 재현을 출력한다. 다르면 v1 묶음·라이브러리 버전을 먼저 확인.
 - 검증 환경: Python 3.13, pandas 3.1.2, scikit-learn 1.10.0, LightGBM 4.7.0, torch 2.15.0, xgboost 3.4.1

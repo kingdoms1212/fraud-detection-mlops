@@ -48,14 +48,24 @@ FraudOps는 **사기 거래를 놓치는 경우를 줄이면서, 정상 거래�
 
 ```text
 fraudops-mlops/
-├── frontend/        # 백선영 · 모의 결제, 이메일 인증, 관리자 대시보드
-├── backend/         # 장기욱 · FastAPI, 거래 점수 산출, 결제 판정 및 인증
-├── database/        # 장기욱 · 거래·예측·확정 라벨 스키마와 데이터 적재 SQL
-├── ml/              # 서정길 · 데이터 전처리, 최초 모델 학습·선정, 모델 추론 코드
-├── airflow/         # 신경호 · 재학습 DAG, 후보 모델 비교 및 실행 설정
-├── infrastructure/  # Docker·Kubernetes 배포 구성용 디렉터리
-├── docs/            # 프로젝트 기획서, 운영 정책, 평가 자료 및 회의록
-└── tests/           # 결제 정책, 관리자 인증, 재학습 검증 테스트
+├── packages/fraud_core/  # 학습·재학습·서빙이 함께 쓰는 전처리, 점수 구간, 평가, 예측기
+├── pipelines/
+│   ├── training/         # 최초 학습·모델 선정, 실험
+│   ├── retraining/       # 라벨 확인, 후보 학습·비교, 후보 등록
+│   └── monitoring/       # 드리프트 감지
+├── airflow/dags/         # 실행 순서와 재시도만 정의 (계산은 pipelines)
+├── backend/
+│   ├── core/             # 설정, DB 연결, 인증, 공통 오류
+│   └── features/         # 결제, 점수 산출, 정책, 거래, 알림, 재학습, 모델 전환
+├── frontend/src/
+│   ├── app/              # 화면 구성과 이동, 공통 스타일
+│   ├── features/         # 기능별 화면
+│   └── shared/           # API 연결, 공통 부품
+├── database/             # 거래·예측·확정 라벨 스키마와 데이터 적재 SQL
+├── deploy/               # Docker 이미지, Kubernetes 배포
+├── requirements/         # 실행 환경별 고정 버전 (공통 버전은 ml.txt 한 곳)
+├── docs/                 # 기획서, 운영 정책, 평가 자료, 회의록
+└── tests/                # 백엔드, 파이프라인, API 응답 형식, 폴더 의존 방향
 ```
 
 프론트 화면과 연동 결과는 [프론트 검증 자료](frontend/docs/evaluation/)에, 팀 공통 자료는 [평가 자료](docs/evaluation/)와 [회의록](docs/meetings/)에 정리했습니다.
@@ -70,7 +80,7 @@ fraudops-mlops/
 
 **데이터 가공과 미래 정보 유입 방지**
 
-거래와 신원 정보를 `TransactionID`로 왼쪽 결합해 신원 정보가 없는 거래도 평가에 포함했습니다. 최초 학습은 거래일 기준으로 학습(1–101일), 검증(102–130일), 운영 모의(131–161일), 최종 평가(162–182일)를 나눴습니다. 범주·빈도 등 전처리 통계는 학습 구간에서만 적합한 뒤 이후 구간에 같은 규칙을 적용했습니다. 확정 라벨은 정답 변수로 사용하며, 서비스 재학습은 기준 시각 뒤에 확정된 라벨과 허용 출처 외의 라벨을 제외합니다. [데이터 점검과 시간순 분할](docs/evaluation/seo-data-model.md#1-데이터-점검-실행-완료) · [전처리 코드](ml/preprocessing/gold.py) · [서비스 재학습 입력 검증](airflow/dags/fraudops_retraining_service.py)
+거래와 신원 정보를 `TransactionID`로 왼쪽 결합해 신원 정보가 없는 거래도 평가에 포함했습니다. 최초 학습은 거래일 기준으로 학습(1–101일), 검증(102–130일), 운영 모의(131–161일), 최종 평가(162–182일)를 나눴습니다. 범주·빈도 등 전처리 통계는 학습 구간에서만 적합한 뒤 이후 구간에 같은 규칙을 적용했습니다. 확정 라벨은 정답 변수로 사용하며, 서비스 재학습은 기준 시각 뒤에 확정된 라벨과 허용 출처 외의 라벨을 제외합니다. [데이터 점검과 시간순 분할](docs/evaluation/seo-data-model.md#1-데이터-점검-실행-완료) · [전처리 코드](pipelines/training/gold.py) · [서비스 재학습 입력 검증](pipelines/retraining/service_request.py)
 
 **최초 운영 모델 선정**
 
@@ -218,15 +228,15 @@ flowchart LR
 
 고위험 알림 목록에서는 **81점 이상 즉시 차단**을 빨간색으로, **이메일 인증 실패로 인한 차단**을 노란색으로 구분합니다. 이메일 인증 실패 알림에는 `인증번호 5회 틀림`이나 `인증 시간 만료`처럼 구체적인 사유가 표시됩니다. [인증번호 5회 오입력 알림 확대 화면](frontend/docs/guides/readme-demo/email-otp-failed-alert.png)
 
-위 **이전 운영 버전으로 복구** 캡처는 예시 이력입니다. 팀 테스트 환경에서는 전환 작업자를 활성화하고 관리자 API로 실제 LightGBM v2를 승격한 뒤 v1으로 복구했습니다. 관리자 화면에도 두 전환이 모두 적용 완료로 표시됐습니다. [실제 관리자 화면](frontend/docs/evaluation/feedback-round-1/captures/model-v2-promotion-v1-rollback.png) · [두 파드·결제 응답 검증](infrastructure/kubernetes/evidence/backend-team-model-rollout-2026-12-21.md)
+위 **이전 운영 버전으로 복구** 캡처는 예시 이력입니다. 팀 테스트 환경에서는 전환 작업자를 활성화하고 관리자 API로 실제 LightGBM v2를 승격한 뒤 v1으로 복구했습니다. 관리자 화면에도 두 전환이 모두 적용 완료로 표시됐습니다. [실제 관리자 화면](frontend/docs/evaluation/feedback-round-1/captures/model-v2-promotion-v1-rollback.png) · [두 파드·결제 응답 검증](deploy/kubernetes/evidence/backend-team-model-rollout-2026-12-21.md)
 
 #### 시연 순서
 
-1. **모의 결제**에서 정상 진행, 75점 이메일 추가 인증, 81점 즉시 차단을 시연합니다. 모의 점수 환경은 입력 금액을 점수로 사용합니다. 검증에서 75점 거래 `#3`은 이메일 인증 후 같은 ID로 진행됐고, 개별 요청은 판정 18ms, 인증번호 발송 115ms, 인증 확인 65ms였습니다. [인증 성공 및 응답 시간 화면](frontend/docs/evaluation/22-email-otp-latency-20261221.png) · [실제 모델 결제 재생의 판정과 p95](infrastructure/kubernetes/evidence/backend-replay-2026-12-21.md)
+1. **모의 결제**에서 정상 진행, 75점 이메일 추가 인증, 81점 즉시 차단을 시연합니다. 모의 점수 환경은 입력 금액을 점수로 사용합니다. 검증에서 75점 거래 `#3`은 이메일 인증 후 같은 ID로 진행됐고, 개별 요청은 판정 18ms, 인증번호 발송 115ms, 인증 확인 65ms였습니다. [인증 성공 및 응답 시간 화면](frontend/docs/evaluation/22-email-otp-latency-20261221.png) · [실제 모델 결제 재생의 판정과 p95](deploy/kubernetes/evidence/backend-replay-2026-12-21.md)
 2. **관리자 로그인 → 운영 대시보드 → 고위험 알림 → 거래 상세**로 이동합니다. 노란색 인증 실패 배지에서 거래 상세를 열고, 알림을 읽음 처리합니다.
 3. **새 패턴 검토 → 재학습 실행 이력 → 모델 관리**로 이동합니다. 검토 사유와 확정 상태를 조회한 뒤, 완료된 후보 비교 결과를 엽니다. 비교 결과가 없으면 고정 백테스트 자료가 표시됩니다.
 
-**실제 모델 판정과 이메일 추가 인증** — 팀 테스트에서 LightGBM v1이 거래 `#130`에 **78.2081605점**을 반환해 이메일 추가 인증을 요청했습니다. 테스트 메일함의 인증번호를 확인한 뒤 같은 거래 ID가 `AUTH_REQUIRED`에서 `PROCEED`로 전환됐습니다. [재현 입력·API 응답·응답 시간](infrastructure/kubernetes/evidence/backend-real-model-otp-2026-12-22.md)
+**실제 모델 판정과 이메일 추가 인증** — 팀 테스트에서 LightGBM v1이 거래 `#130`에 **78.2081605점**을 반환해 이메일 추가 인증을 요청했습니다. 테스트 메일함의 인증번호를 확인한 뒤 같은 거래 ID가 `AUTH_REQUIRED`에서 `PROCEED`로 전환됐습니다. [재현 입력·API 응답·응답 시간](deploy/kubernetes/evidence/backend-real-model-otp-2026-12-22.md)
 
 [시연 단계별 근거](docs/evaluation/verification-index.md#결제-api와-관리자-콘솔) · [Airflow 재학습·복구 근거](docs/evaluation/verification-index.md#재학습과-운영-감시)
 
@@ -248,9 +258,9 @@ flowchart LR
 
 #### 드리프트 감시
 
-관리자 화면은 `GET /admin/monitoring/drift`에서 최신 성공 결과를 조회합니다. 팀 테스트 Airflow에서 `fraudops_drift_monitor`를 수동 실행했고 `manual__runtime-9255239-20261221T092629Z`의 API 응답과 Airflow 결과가 일치했습니다. 거래 금액 PSI는 **0.871158**, 위험 점수 PSI는 **3.366078**입니다. 기준·비교 구간은 각각 16건과 107건으로 두 지표 모두 판정 보류였고, 확정 라벨이 없어 재현율은 라벨 대기였습니다. 자동 실행 일정은 구성 대기 중입니다. [팀 테스트 Run의 API 응답과 Airflow 결과](infrastructure/kubernetes/evidence/backend-team-drift-runtime-2026-12-21.json) · [고정 백테스트](docs/evaluation/kyeongho-challenger-monitoring/README.md#5번-고정-백테스트-집계)
+관리자 화면은 `GET /admin/monitoring/drift`에서 최신 성공 결과를 조회합니다. 팀 테스트 Airflow에서 `fraudops_drift_monitor`를 수동 실행했고 `manual__runtime-9255239-20261221T092629Z`의 API 응답과 Airflow 결과가 일치했습니다. 거래 금액 PSI는 **0.871158**, 위험 점수 PSI는 **3.366078**입니다. 기준·비교 구간은 각각 16건과 107건으로 두 지표 모두 판정 보류였고, 확정 라벨이 없어 재현율은 라벨 대기였습니다. 자동 실행 일정은 구성 대기 중입니다. [팀 테스트 Run의 API 응답과 Airflow 결과](deploy/kubernetes/evidence/backend-team-drift-runtime-2026-12-21.json) · [고정 백테스트](docs/evaluation/kyeongho-challenger-monitoring/README.md#5번-고정-백테스트-집계)
 
-7일 비교를 적용한 Run `manual__runtime-8150732-20261221T094916Z`에서는 화면의 거래 금액 PSI **0.8712**, 위험 점수 PSI **3.3661**, 결제 단계 PSI **0.5590**이 같은 Run의 API 응답과 일치했습니다. 세 지표 모두 표본 부족으로 판정 보류였습니다. [프론트 화면 대조 기록](frontend/docs/evaluation/feedback-round-1/README.md#확인-완료) · [7일 Run API 응답과 Airflow 결과](infrastructure/kubernetes/evidence/backend-team-drift-seven-day-2026-12-21.json)
+7일 비교를 적용한 Run `manual__runtime-8150732-20261221T094916Z`에서는 화면의 거래 금액 PSI **0.8712**, 위험 점수 PSI **3.3661**, 결제 단계 PSI **0.5590**이 같은 Run의 API 응답과 일치했습니다. 세 지표 모두 표본 부족으로 판정 보류였습니다. [프론트 화면 대조 기록](frontend/docs/evaluation/feedback-round-1/README.md#확인-완료) · [7일 Run API 응답과 Airflow 결과](deploy/kubernetes/evidence/backend-team-drift-seven-day-2026-12-21.json)
 
 #### 재학습 요청 화면
 
@@ -266,8 +276,8 @@ flowchart LR
 
 1. **확정 결과 수집** — 기존 학습 데이터의 확정 라벨과 새로 들어온 확정 라벨을 거래 ID 기준으로 합칩니다. 카드사 연동이 완료되면 카드사가 사기로 최종 확정한 결과도 원래 거래와 연결해 신규 사기 라벨로 사용합니다. 미확정 거래와 중복 거래는 학습 집계에서 제외합니다.
 2. **재학습 시작** — 정상과 사기를 합한 **신규 확정 거래가 10,000건 이상**이고, 이번 학습셋에서 **기존 확정 사기와 신규 확정 사기를 합해 300건 이상**이면 Airflow가 후보 모델을 학습합니다.
-3. **운영 모델 교체 판단** — 후보는 선택 구간 AP 순으로 검토하고, 별도 평가 구간에서 운영 모델과 같은 거래로 비교합니다. 승인 기준은 PR-AUC 0.005 이상 개선, 71·81점 이상 재현율 각각 유지, 81점 이상 정밀도 하락 2%p 이내, 전체 거래 중 81점 이상 비율의 상대 변화 30% 이내입니다. 다섯 조건을 모두 통과한 후보만 적용 검토 대상으로 선정하고, 통과 후보가 없으면 기존 모델을 유지합니다. [공용 승인 기준](ml/training/evaluate.py) · [기준 미달·운영 유지 시험](docs/evaluation/kyeongho-final-evidence/two-candidate/verification.md)
-4. **관리자 승인과 복구** — 등록된 `@challenger`에 대해 관리자가 사유와 함께 승격을 요청합니다. 작업자가 FastAPI 파드의 실제 로드 버전을 확인한 뒤 Registry `champion`을 변경합니다. 복구는 직전 모델과 해당 전처리 묶음을 적용하며, 담당자·시각·사유·이전/목표 버전·처리 상태를 기록합니다. [승격·복구 활성화 안내](infrastructure/kubernetes/README.md#관리자-승격복구-활성화)
+3. **운영 모델 교체 판단** — 후보는 선택 구간 AP 순으로 검토하고, 별도 평가 구간에서 운영 모델과 같은 거래로 비교합니다. 승인 기준은 PR-AUC 0.005 이상 개선, 71·81점 이상 재현율 각각 유지, 81점 이상 정밀도 하락 2%p 이내, 전체 거래 중 81점 이상 비율의 상대 변화 30% 이내입니다. 다섯 조건을 모두 통과한 후보만 적용 검토 대상으로 선정하고, 통과 후보가 없으면 기존 모델을 유지합니다. [공용 승인 기준](packages/fraud_core/src/fraud_core/evaluation.py) · [기준 미달·운영 유지 시험](docs/evaluation/kyeongho-final-evidence/two-candidate/verification.md)
+4. **관리자 승인과 복구** — 등록된 `@challenger`에 대해 관리자가 사유와 함께 승격을 요청합니다. 작업자가 FastAPI 파드의 실제 로드 버전을 확인한 뒤 Registry `champion`을 변경합니다. 복구는 직전 모델과 해당 전처리 묶음을 적용하며, 담당자·시각·사유·이전/목표 버전·처리 상태를 기록합니다. [승격·복구 활성화 안내](deploy/kubernetes/README.md#관리자-승격복구-활성화)
 
 **팀 테스트 Registry에서 실제 후보 검증**
 
@@ -277,7 +287,7 @@ flowchart LR
 | 관리자 승인 후 v2 승격 | 로그인한 관리자의 API 요청이 완료됐고, Registry `champion`과 두 FastAPI 파드가 모두 v2를 반환했습니다. 결제 거래 `#125`도 응답 버전이 v2였습니다. |
 | v1 복구 | 관리자 복구 요청이 완료됐고, Registry `champion`과 두 파드, 결제 거래 `#126`이 모두 v1로 돌아왔습니다. |
 
-후보 평가 Airflow Run ID, 등록 MLflow Run ID, 두 전환 요청 ID와 각 파드·결제 응답을 실행 기록에 함께 남겼습니다. [승격·복구 실행 기록과 응답 JSON](infrastructure/kubernetes/evidence/backend-team-model-rollout-2026-12-21.md)
+후보 평가 Airflow Run ID, 등록 MLflow Run ID, 두 전환 요청 ID와 각 파드·결제 응답을 실행 기록에 함께 남겼습니다. [승격·복구 실행 기록과 응답 JSON](deploy/kubernetes/evidence/backend-team-model-rollout-2026-12-21.md)
 
 [Airflow 재학습 기준](airflow/README-service-retraining.md) · [새 패턴 비교 기준](docs/evaluation/kyeongho-training-fraud-gate.md#신규-패턴-비교-리포트)
 
@@ -319,7 +329,7 @@ flowchart LR
     airflow -->|기준 모델 조회·후보 등록| mlflow
 ```
 
-각 FastAPI 파드는 MLflow에서 같은 숫자 버전의 모델과 전처리 묶음을 로드하고, 샘플 점수를 검증한 뒤 서비스를 시작합니다. 배포 구성과 설정은 [Kubernetes 배포 문서](infrastructure/kubernetes/README.md)에 정리했습니다.
+각 FastAPI 파드는 MLflow에서 같은 숫자 버전의 모델과 전처리 묶음을 로드하고, 샘플 점수를 검증한 뒤 서비스를 시작합니다. 배포 구성과 설정은 [Kubernetes 배포 문서](deploy/kubernetes/README.md)에 정리했습니다.
 
 배포 스크립트는 `database/train_transaction.csv`를 거래 재생용 PVC에 적재합니다. 재생 요청은 프론트의 `/pay/transactions`를 통해 FastAPI에 전달되며, 관리자 화면에서 거래 ID·모델 버전·판정을 조회할 수 있습니다. [거래 재생·p95 측정 근거](docs/evaluation/verification-index.md#거래-재생과-응답-시간)
 
@@ -365,8 +375,8 @@ Airflow는 조회·검사·학습 단계에 시간 제한을 두고, DB 연결�
 
 | 담당 | 먼저 볼 문서 | 확인할 내용 |
 | --- | --- | --- |
-| 장기욱 · 백엔드·DB·인프라 | [MySQL 구성](database/README.md) · [Kubernetes 배포](infrastructure/kubernetes/README.md) | 거래·예측·판정·확정 라벨의 저장 구조와 FastAPI 배포 및 이중화 설정 |
-| 서정길 · 데이터 분석·최초 학습 | [최초 학습 실행](ml/README.md) · [v1 모델 선정과 평가](docs/evaluation/seo-data-model.md) | 데이터 분할과 전처리, LightGBM v1 선정 근거, 검증 AP와 정책 임계값 |
+| 장기욱 · 백엔드·DB·인프라 | [MySQL 구성](database/README.md) · [Kubernetes 배포](deploy/kubernetes/README.md) | 거래·예측·판정·확정 라벨의 저장 구조와 FastAPI 배포 및 이중화 설정 |
+| 서정길 · 데이터 분석·최초 학습 | [최초 학습 실행](pipelines/training/README.md) · [v1 모델 선정과 평가](docs/evaluation/seo-data-model.md) | 데이터 분할과 전처리, LightGBM v1 선정 근거, 검증 AP와 정책 임계값 |
 | 신경호 · 재학습·후보 비교 | [Airflow 재학습 인수인계](airflow/README-service-retraining.md) · [후보 비교 결과 인계](docs/evaluation/kyeongho-frontend-comparison-handoff.md) · [드리프트 감시 인수인계](docs/drift-monitoring-handoff.md) | 관리자 재학습 요청과 결과 조회, 미탐 금액·혼동행렬, 운영 감시 결과 연동 규격 |
 | 백선영 · 프론트엔드 | [운영 콘솔 안내](frontend/README.md) · [프론트 검증 증빙](frontend/docs/evaluation/README.md) | 관리자 화면과 모의 결제의 API 연동, 화면 캡처와 테스트 응답 |
 
@@ -375,11 +385,11 @@ Airflow는 조회·검사·학습 단계에 시간 제한을 두고, DB 연결�
 | 목적 | 참조 파일 | 확인할 내용 |
 | --- | --- | --- |
 | 처음부터 설치하고 실행 | [구축 매뉴얼](docs/FraudOps_구축_매뉴얼.md) | 단계별 설치 명령, 정상 결과, 문제 해결 |
-| 결제 판정과 데이터 구조 확인 | [FastAPI 진입점](backend/main.py) · [서비스 DB 스키마](database/003_service_schema_draft.sql) | 위험 점수별 판정 정책, 거래·예측·판정·확정 라벨 테이블 |
-| 모델 서빙 입력 확인 | [모델 입력 계약](ml/docs/input-contract.md) · [서빙 예측기](ml/serving/predictor.py) | 거래 입력의 필수 필드, 전처리와 샘플 점수 검증 방식 |
+| 결제 판정과 데이터 구조 확인 | [결제 판정 규칙](backend/features/payments/decision.py) · [서비스 DB 스키마](database/003_service_schema_draft.sql) | 위험 점수별 판정 정책, 거래·예측·판정·확정 라벨 테이블 |
+| 모델 서빙 입력 확인 | [모델 입력 계약](docs/ml/input-contract.md) · [서빙 예측기](packages/fraud_core/src/fraud_core/serving/predictor.py) | 거래 입력의 필수 필드, 전처리와 샘플 점수 검증 방식 |
 | 재학습 요청과 비교 수치 확인 | [재학습 DAG](airflow/dags/fraudops_retraining.py) · [비교 수치 JSON](docs/evaluation/kyeongho-policy-amount-results.json) | 학습·생략·결과 확정 태스크와 기존 평가 데이터에서 재집계한 미탐 금액·혼동행렬 |
-| 화면과 API 응답 대조 | [관리자 API 연결 코드](frontend/src/api.ts) · [프론트 기능별 연동 상태](frontend/docs/evaluation/frontend-requirements-status.md) | 공통 요청 처리와 거래·대시보드 응답 타입, 화면별 기존 검증 범위 |
-| 이중화 시험 확인 | [배포 매니페스트](infrastructure/kubernetes/local-stack.yaml) · [파드 장애 전환 검증](infrastructure/kubernetes/evidence/backend-failover.md) | 파드 2개와 공유 세션 구성, 장애 시 결제·인증 응답과 복구 결과 |
+| 화면과 API 응답 대조 | [관리자 API 연결 코드](frontend/src/shared/api.ts) · [프론트 기능별 연동 상태](frontend/docs/evaluation/frontend-requirements-status.md) | 공통 요청 처리와 거래·대시보드 응답 타입, 화면별 기존 검증 범위 |
+| 이중화 시험 확인 | [배포 매니페스트](deploy/kubernetes/local-stack.yaml) · [파드 장애 전환 검증](deploy/kubernetes/evidence/backend-failover.md) | 파드 2개와 공유 세션 구성, 장애 시 결제·인증 응답과 복구 결과 |
 
 ### 5-3 예외처리
 

@@ -70,10 +70,10 @@ status.json은 원자적으로 갱신한다. state는 running, completed, skippe
 
 ## 테스트 방법
 
-현재 DAG 디렉터리와 ml/을 마운트하고 filelock 의존성이 있는 재학습 환경에서 실행한다. requirements-retraining.txt에 명시적으로 추가했다. 기존 이미지에 코드를 마운트해 검증했으며 이번 변경으로 새 이미지를 빌드하지는 않았다.
+저장소 루트에서 `requirements/airflow.txt`와 `packages/fraud_core`를 설치한 Python 3.12 환경으로 실행한다.
 
 ```text
-python -m unittest discover -s tests -p "test_fraudops_retraining*.py" -v
+python -m pytest tests/pipelines
 ```
 
 실제 로컬 DAG 모의 실행의 입력·명령·결과는 [검증 기록](evaluation/kyeongho-admin-retraining.md)에 연결했다.

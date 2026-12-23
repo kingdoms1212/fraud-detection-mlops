@@ -4,7 +4,7 @@
 > **결과는 어땠나**: LightGBM 튜닝·XGBoost 튜닝·LightGBM 재학습·LightGBM+최근가중치는 시드 3개 모두 5개 조건을 통과했다. 나머지는 1개 이상 미달이다.
 > **그래서 어떤 결정을 했나**: 재학습 후보는 LightGBM 튜닝으로 정했다. 이 선택은 테스트 구간이 아닌 **선택 구간(146~161일) AP**로도 같은 순위다(LightGBM 0.686 > XGBoost 0.675). 후보를 정한 순서는 아래 4절에 그대로 적었다.
 
-- 요약 결과서: [02-retrain-model-evidence.md](02-retrain-model-evidence.md) · 코드: [`ml/experiments/retrain_evidence/`](../../ml/experiments/retrain_evidence/) · 전체 수치: [`results/results.json`](../../ml/experiments/retrain_evidence/results/results.json) · 로그: [`logs/`](../../ml/experiments/retrain_evidence/logs/)
+- 요약 결과서: [02-retrain-model-evidence.md](02-retrain-model-evidence.md) · 코드: [`ml/experiments/retrain_evidence/`](../../pipelines/training/experiments/retrain_evidence/) · 전체 수치: [`results/results.json`](../../pipelines/training/experiments/retrain_evidence/results/results.json) · 로그: [`logs/`](../../pipelines/training/experiments/retrain_evidence/logs/)
 - 실행 환경: 클라우드 4코어, Python 3.13, pandas 3.1.2, scikit-learn 1.10.0, LightGBM 4.7.0, torch 2.15.0, xgboost 3.4.1. 원본 SHA-256 `3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642` (train_transaction.csv)
 - 분할: 학습 1~145일(484,847건) / 선택 146~161일(46,962건) / 테스트 162~182일(58,731건). 백테스트라 161일까지 라벨 확정 가정.
 

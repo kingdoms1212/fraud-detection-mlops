@@ -106,7 +106,7 @@ v1 검증 구간 단계 비율(서정길님 [threshold-policy-bands.csv](../thre
 
 ## 4. 감시 DAG
 
-- **구성**: [`fraudops_drift_monitor`](../../../../airflow/dags/fraudops_drift_monitor.py)는 `measure_distribution`에서 `finalize_result`로 이어집니다. 최종 태스크 반환값(XCom `return_value`)이 [인계서](../../../drift-monitoring-handoff.md)와 [백엔드 응답 모델](../../../../backend/drift.py)의 `schema_version 1`입니다. 계산은 [`fraudops_drift_report.py`](../../../../airflow/dags/fraudops_drift_report.py)에 있습니다.
+- **구성**: [`fraudops_drift_monitor`](../../../../airflow/dags/fraudops_drift_monitor.py)는 `measure_distribution`에서 `finalize_result`로 이어집니다. 최종 태스크 반환값(XCom `return_value`)이 [인계서](../../../drift-monitoring-handoff.md)와 [백엔드 응답 모델](../../../../backend/features/retraining/drift.py)의 `schema_version 1`입니다. 계산은 [`fraudops_drift_report.py`](../../../../pipelines/monitoring/drift_report.py)에 있습니다.
 - **조회**: 실행마다 DB를 한 번 조회하며, 기준·비교 두 구간만 읽고 그 사이 기간은 읽지 않습니다. 인계서가 정한 컬럼만 읽고(`predictions`는 `prediction_id, transaction_id, risk_score, model_version`), 결제 정책(`score_policies`)도 시작할 때 한 번 읽습니다. 재현율은 그 정책의 추가 인증·차단 점수로 계산하고, 결과의 `score_policy`에 기록합니다.
 - **집계 단위**: 거래 한 건과 모델 숫자 버전 하나를 단위로 하고, 점수가 있는 첫 예측만 씁니다. 버전이 다른 점수는 섞지 않습니다. 결과에는 집계값만 있고 거래 원본·피처는 없습니다.
 - **실행 방식**: 정기 실행은 기본으로 꺼져 있습니다(`FRAUDOPS_DRIFT_SCHEDULE`). 시험 결과를 정기 실행이 덮어쓰지 않게 하려는 것입니다. 정기 실행을 켜면 고정 기준 기간(`FRAUDOPS_DRIFT_BASELINE_START/END`)이 있어야 하고, 비교 기간은 실행일 자정 전 7일입니다. 조회 실패는 1회 재시도하고, 최종 실패만 기존 재학습과 같은 메일 콜백으로 알립니다.
@@ -126,7 +126,7 @@ v1 검증 구간 단계 비율(서정길님 [threshold-policy-bands.csv](../thre
 
 | 시험 | 입력 | 기대 | 실제 |
 | --- | --- | --- | --- |
-| 단위 테스트 14개 ([tests/test_fraudops_drift_monitor.py](../../../../tests/test_fraudops_drift_monitor.py)) | PSI 식, 잡음 400회, 표본 부족·판정·수준, 차단 5배 사례(10분위 기준 이내·단계 변화 감지), 중복 예측·버전 분리, 재현율 상태·정책 66점, 백엔드 모델 검증, 기간 검증(7일), 조회 컬럼, 고정 기준, 정기 실행의 고정 기준 필수, 설정 거부, DAG 구성 | 모두 통과 | 14 통과 ([unit-tests.txt](unit-tests.txt)) |
+| 단위 테스트 14개 ([tests/test_fraudops_drift_monitor.py](../../../../tests/pipelines/test_drift_monitor.py)) | PSI 식, 잡음 400회, 표본 부족·판정·수준, 차단 5배 사례(10분위 기준 이내·단계 변화 감지), 중복 예측·버전 분리, 재현율 상태·정책 66점, 백엔드 모델 검증, 기간 검증(7일), 조회 컬럼, 고정 기준, 정기 실행의 고정 기준 필수, 설정 거부, DAG 구성 | 모두 통과 | 14 통과 ([unit-tests.txt](unit-tests.txt)) |
 | 권한 오류 재현 | 로컬 MySQL 8.0.46과 팀 스키마 003·015. `predictions` 권한 없는 계정 | 12-18 팀 시험 DB와 같은 오류 1142 | 1142 ([grant_check.py](grant_check.py) → [grant-check.txt](grant-check.txt)) |
 | 인계서의 컬럼 권한 부여 후 | 인계서 GRANT 문 그대로 | 조회 성공, 다른 컬럼은 거부 | 2,520행 조회, `prediction_status`는 1143 거부, 정책 `v1-51-71-81` 읽음 |
 | DAG 실행 A (시험 DB 모양) | 기준 12-09~12-16 12건, 비교 12-16~12-23 104건, `integration_test` | 값 표시, 판정 보류, 라벨 대기 | `manual__2026-12-21T09:29:13.417224+00:00` 성공. 금액 0.257672, 점수 0.384294, 단계 0.152939. 잡음 기대는 10칸 0.8365, 4칸 0.2788이라 모두 판정 보류 ([로그](airflow-dags-test.txt)) |
@@ -143,7 +143,7 @@ v1 검증 구간 단계 비율(서정길님 [threshold-policy-bands.csv](../thre
 
 ### 6-1. 팀 테스트 Airflow 실행 (장기욱, 2026-12-21 18:02·18:26 KST)
 
-장기욱님이 `7f7204e`의 DAG로 두 번 실행했습니다. 처음에는 DAG 파일을 직접 넣은 이미지 `fraudops-airflow-kube:feedback-7f7204e`로, 다음에는 `9255239`의 표준 이미지 설정(`fraudops_drift*.py` 복사)으로 만든 `fraudops-airflow-kube:runtime-drift-20261221`로 실행했습니다. 두 실행의 입력과 결과는 같습니다. 이 커밋의 7일 비교 규칙과 결제 단계 PSI가 들어가기 전 실행이라 비교 구간이 4일이고 지표는 금액·점수 2개입니다. [팀 검증 기록](../../../../infrastructure/kubernetes/evidence/backend-team-airflow-feedback-2026-12-21.md) · [첫 실행 API 응답과 XCom](../../../../infrastructure/kubernetes/evidence/backend-team-drift-2026-12-21.json) · [표준 이미지 실행 API 응답과 XCom](../../../../infrastructure/kubernetes/evidence/backend-team-drift-runtime-2026-12-21.json)
+장기욱님이 `7f7204e`의 DAG로 두 번 실행했습니다. 처음에는 DAG 파일을 직접 넣은 이미지 `fraudops-airflow-kube:feedback-7f7204e`로, 다음에는 `9255239`의 표준 이미지 설정(`fraudops_drift*.py` 복사)으로 만든 `fraudops-airflow-kube:runtime-drift-20261221`로 실행했습니다. 두 실행의 입력과 결과는 같습니다. 이 커밋의 7일 비교 규칙과 결제 단계 PSI가 들어가기 전 실행이라 비교 구간이 4일이고 지표는 금액·점수 2개입니다. [팀 검증 기록](../../../../deploy/kubernetes/evidence/backend-team-airflow-feedback-2026-12-21.md) · [첫 실행 API 응답과 XCom](../../../../deploy/kubernetes/evidence/backend-team-drift-2026-12-21.json) · [표준 이미지 실행 API 응답과 XCom](../../../../deploy/kubernetes/evidence/backend-team-drift-runtime-2026-12-21.json)
 
 | 항목 | 결과 |
 | --- | --- |

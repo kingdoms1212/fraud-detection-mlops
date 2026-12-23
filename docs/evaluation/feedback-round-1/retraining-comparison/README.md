@@ -8,8 +8,8 @@
 | --- | --- | --- | --- |
 | 1 | 12-16 로컬 재학습 Run (후보 비교) | `manual__2026-12-16T00:14:26.806833+00:00` | [비교 결과](../../kyeongho-final-evidence/two-candidate/result.json) · [검증 기록](../../kyeongho-final-evidence/two-candidate/verification.md) |
 | 2 | LightGBM 후보 인계 (ZIP과 체크섬) | `challenger-lightgbm.zip` SHA-256 | [인계 문서](../../kyeongho-challenger-monitoring/README.md) · [체크섬](../../kyeongho-challenger-monitoring/SHA256SUMS.txt) |
-| 3 | 12-18 팀 Airflow 등록 | MLflow Run `94f7a6f28d1e4a2cb0f60647da94afb3` → `fraud-model` 버전 `2` (`@challenger`) | [등록 기록 (장기욱)](../../../../infrastructure/kubernetes/evidence/backend-challenger-registration.md) |
-| 4 | 12-21 팀 Airflow 재실행 (비교만, 등록 없음) | `fraudops-review-861eb9ad5b9d8466868a08e4bc121f95` | [팀 검증 (장기욱)](../../../../infrastructure/kubernetes/evidence/backend-team-airflow-feedback-2026-12-21.md) · [API 응답과 XCom](../../../../infrastructure/kubernetes/evidence/backend-team-retraining-2026-12-21.json) |
+| 3 | 12-18 팀 Airflow 등록 | MLflow Run `94f7a6f28d1e4a2cb0f60647da94afb3` → `fraud-model` 버전 `2` (`@challenger`) | [등록 기록 (장기욱)](../../../../deploy/kubernetes/evidence/backend-challenger-registration.md) |
+| 4 | 12-21 팀 Airflow 재실행 (비교만, 등록 없음) | `fraudops-review-861eb9ad5b9d8466868a08e4bc121f95` | [팀 검증 (장기욱)](../../../../deploy/kubernetes/evidence/backend-team-airflow-feedback-2026-12-21.md) · [API 응답과 XCom](../../../../deploy/kubernetes/evidence/backend-team-retraining-2026-12-21.json) |
 | 5 | 1번과 4번 대조 | 이 문서 | [대조 스크립트](compare_with_handoff.py) → [결과 JSON](handoff-vs-team-run.json) |
 
 4번 Run은 12월 18일 인계 스냅샷(체크섬 10개 일치), 가상 기준일 302, `candidate_model=both`로 실행했고 18:02:22~18:17:27 KST에 성공했습니다. 실행 후 MLflow 별칭은 `champion` v1, `challenger` v2, 서빙 버전은 v1이었습니다.

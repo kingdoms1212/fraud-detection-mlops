@@ -79,7 +79,7 @@ flowchart LR
 git clone https://github.com/GitJANG961013/fraudops-mlops.git
 cd fraudops-mlops
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements/backend.txt -e packages/fraud_core
 ```
 
 화면 패키지도 설치합니다.
@@ -171,16 +171,14 @@ flowchart LR
 **1. 학습 패키지 설치.** 저장소 폴더에서 실행합니다.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r ml/requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements/training.txt
 ```
 
 **2. 학습 실행.** 약 6분 걸립니다(CPU 4코어 기준). `RAW_DIR`은 CSV 두 개가 있는 폴더로 바꿉니다.
 
 ```powershell
-cd ml
 $env:RAW_DIR = "D:\데이터폴더"
-..\.venv\Scripts\python.exe run_all.py
-cd ..
+.\.venv\Scripts\python.exe -m pipelines.training.run_all
 ```
 
 **정상 결과**
@@ -190,14 +188,14 @@ cd ..
 | `[silver]` | 590,540행 × 430칸 |
 | `[gold] train` | 356,216건, 피처 470개 |
 | LightGBM valid PR-AUC | 약 0.666 (등록된 v1은 0.6663, 다른 PC에서 다시 학습했을 때 0.6659) |
-| 생성 폴더 | `ml/artifacts/models/1/`, `ml/mlflow/` |
+| 생성 폴더 | `pipelines/training/artifacts/models/1/`, `pipelines/training/mlflow/` |
 
 PR-AUC는 사기를 놓치지 않으면서 정상 거래를 잘못 잡지 않는 정도를 함께 보는 점수입니다. 1에 가까울수록 좋습니다. PC마다 끝자리는 조금 다를 수 있습니다.
 
-**3. 학습한 모델로 API 실행.** 1단계의 API를 끄고, 같은 창에서 `--mock-score` 대신 `--model-bundle ml`로 다시 실행합니다.
+**3. 학습한 모델로 API 실행.** 1단계의 API를 끄고, 같은 창에서 `--mock-score` 대신 `--model-bundle pipelines/training`로 다시 실행합니다.
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.frontend_demo --lan-host 내_IP --model-bundle ml
+.\.venv\Scripts\python.exe -m backend.frontend_demo --lan-host 내_IP --model-bundle pipelines/training
 ```
 
 **4. 실제 점수 확인.** 이제 금액이 아니라 모델이 점수를 매깁니다.
@@ -210,7 +208,7 @@ Invoke-RestMethod http://내_IP:8010/transactions -Method Post -Headers $h -Cont
 
 **정상 결과:** `model_version`이 `1`이고 `status`가 `PROCEED`입니다. 위험 점수는 직접 학습한 모델에서 10.4점, 등록된 v1에서 7.7점이 나왔습니다. 학습할 때마다 점수가 조금 달라지므로 같은 숫자가 아니어도 됩니다.
 
-`ml/serving/example_predict.py`의 기대 점수는 등록된 v1 파일 기준입니다. 직접 학습한 모델에서는 `NG`가 나올 수 있습니다.
+`pipelines/training/example_predict.py`의 기대 점수는 등록된 v1 파일 기준입니다. 직접 학습한 모델에서는 `NG`가 나올 수 있습니다.
 
 ## 3단계: MySQL 구성
 
@@ -279,7 +277,7 @@ JOIN fraudops.predictions p USING (transaction_id)
 JOIN fraudops.decisions d USING (prediction_id);
 ```
 
-**정상 결과:** 결제한 거래가 보이고 `policy_version`이 `v1-51-71-81`입니다. 등록된 v1과 `ml/serving/examples/`의 고위험 샘플로 시험했을 때는 99점으로 차단되고 관리자 알림에도 표시됐습니다.
+**정상 결과:** 결제한 거래가 보이고 `policy_version`이 `v1-51-71-81`입니다. 등록된 v1과 `pipelines/training/examples/`의 고위험 샘플로 시험했을 때는 99점으로 차단되고 관리자 알림에도 표시됐습니다.
 
 ## 4단계: Kubernetes 배포
 
@@ -326,16 +324,16 @@ flowchart LR
 **4. 이미지 만들기.** Docker Desktop에서 Kubernetes를 켭니다. kind 방식이면 **Show system containers**도 켭니다. 그다음 저장소 폴더에서 한 줄씩 실행합니다.
 
 ```powershell
-docker build --build-context ml=./ml --tag fraudops-backend:kube-ha-local ./backend
-docker build --file infrastructure/docker/frontend.Dockerfile --tag fraudops-frontend:integrated-8b6b809 ./frontend
-docker build --file airflow/Dockerfile.retraining --tag fraudops-retraining:integrated-8b6b809 ./airflow
-docker build --file infrastructure/docker/airflow-runtime.Dockerfile --tag fraudops-airflow-kube:integrated-8b6b809 .
+docker build --file deploy/docker/backend.Dockerfile --tag fraudops-backend:local .
+docker build --file deploy/docker/frontend.Dockerfile --tag fraudops-frontend:local .
+docker build --file deploy/docker/airflow-base.Dockerfile --tag fraudops-airflow-base:local .
+docker build --file deploy/docker/airflow-runtime.Dockerfile --build-arg CODE_VERSION=$(git rev-parse HEAD) --tag fraudops-airflow-kube:local .
 ```
 
 **5. 배포.**
 
 ```powershell
-.\.venv\Scripts\python.exe infrastructure\kubernetes\deploy-local.py --load-kind-images
+.\.venv\Scripts\python.exe deploy\kubernetes\deploy-local.py --load-kind-images
 ```
 
 관리자 화면에서 재학습을 요청하고 결과를 조회하려면 Airflow 연결 설정 파일을 만들어 옵션으로 추가합니다. 이 파일도 Git에 올리지 않습니다.
@@ -346,7 +344,7 @@ docker build --file infrastructure/docker/airflow-runtime.Dockerfile --tag fraud
 | `FRAUDOPS_AIRFLOW_USERNAME`, `FRAUDOPS_AIRFLOW_PASSWORD` | 재학습 실행과 결과 조회 권한이 있는 Airflow 계정 |
 
 ```powershell
-.\.venv\Scripts\python.exe infrastructure\kubernetes\deploy-local.py --load-kind-images --airflow-api-env 설정파일_경로
+.\.venv\Scripts\python.exe deploy\kubernetes\deploy-local.py --load-kind-images --airflow-api-env 설정파일_경로
 ```
 
 **6. 확인.**
@@ -361,7 +359,7 @@ Invoke-RestMethod http://localhost:5175/api/health/model
 **7. 장애 전환 실습.** 백엔드 한 대를 일부러 지우고 결제가 이어지는지 봅니다. 실습용 클러스터에서만 실행합니다.
 
 ```powershell
-.\.venv\Scripts\python.exe infrastructure\kubernetes\smoke-local.py --failover
+.\.venv\Scripts\python.exe deploy\kubernetes\smoke-local.py --failover
 ```
 
 ## 5단계: Airflow 재학습
@@ -441,10 +439,10 @@ flowchart TD
 | `--lan-host must be a private LAN IPv4 address.` | `127.0.0.1` 대신 `ipconfig`의 내부 IP를 씁니다. |
 | 관리자 로그인 실패 | API를 켠 창에서 설정한 비밀번호와 같은지 확인합니다. 새 창에서 켰다면 비밀번호를 다시 설정합니다. |
 | 5173 포트 사용 중 | 먼저 켜 둔 화면 서버를 끕니다. 다른 포트로 자동 변경되지 않습니다. |
-| `Expected exactly one model…` | 학습을 여러 번 실행해 모델이 둘 이상입니다. 기존 `ml/mlflow`와 `ml/artifacts`를 다른 곳에 옮겨 보관하고 다시 학습합니다. |
+| `Expected exactly one model…` | 학습을 여러 번 실행해 모델이 둘 이상입니다. 기존 `pipelines/training/mlflow`와 `pipelines/training/artifacts`를 다른 곳에 옮겨 보관하고 다시 학습합니다. |
 | 결제 요청 `422` | 금액은 소수점 6자리까지입니다. 금액은 `features`가 아니라 `amount`에 넣습니다. |
 | 새 백엔드가 준비되지 않음 | `015_score_policies.sql` 적용과 앱 계정의 조회 권한을 확인합니다. |
-| 전처리 파일이 열리지 않음 | `ml/requirements.txt`의 고정 버전으로 다시 설치합니다. |
+| 전처리 파일이 열리지 않음 | `requirements/ml.txt`의 고정 버전으로 다시 설치합니다. |
 
 **직접 실행해 확인한 범위 (2026-12-21, Windows 11, Python 3.13):** 새로 받은 소스에서 패키지 설치, 화면 빌드, 1단계 결제 네 가지와 관리자 로그인, 2단계 모델 연결, 3단계 SQL 적용과 결제 저장. 3단계는 기존 DB를 건드리지 않고 임시 MySQL 8.4에서 시험했습니다. 화면은 API 응답과 페이지 연결까지 확인했고, 버튼을 직접 눌러 보지는 않았습니다.
 
@@ -455,8 +453,8 @@ flowchart TD
 ### 참고 문서
 
 - [프로젝트 README](../README.md)
-- [최초 학습 실행](../ml/README.md)
+- [최초 학습 실행](../pipelines/training/README.md)
 - [MySQL 구성](../database/README.md)
 - [기준 점수 정책](../backend/docs/score-policy.md)
-- [Kubernetes 배포](../infrastructure/kubernetes/README.md)
+- [Kubernetes 배포](../deploy/kubernetes/README.md)
 - [Airflow 재학습](../airflow/README-service-retraining.md)

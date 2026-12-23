@@ -78,8 +78,8 @@ MLflow 3.18.1 환경의 실제 실행은 이번에 수행하지 않았다. 정�
 
 ## 근거
 
-- [추가 테스트](../../tests/test_fraudops_retraining_xgboost.py)
-- [합성 Registry 재현 코드](../../tests/retraining_registry_smoke.py)
+- [추가 테스트](../../tests/pipelines/test_retraining_xgboost.py)
+- [합성 Registry 재현 코드](../../tests/pipelines/registry_smoke.py)
 - [이미지 내부 40개 테스트 로그](kyeongho-xgboost-evidence/image-unit-tests.txt)
 - [이미지 내부 Registry 결과](kyeongho-xgboost-evidence/image-registry-smoke.json)
 - [이미지 내부 Registry 로그](kyeongho-xgboost-evidence/image-registry-smoke.txt)

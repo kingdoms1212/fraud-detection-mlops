@@ -5,7 +5,7 @@
 ## 한눈에
 - 입력은 **Silver 형식 거래 1건 = JSON 객체 1개**다. 칸 이름·타입 전체 목록은 `input_schema.json`(428칸)이 기준이다.
 - 모델 출력은 **원 확률 0~1** 하나다. 0~100점 변환과 51/71/81 판정은 백엔드 정책이 한다.
-- 변환 코드: `ml/serving/predictor.py` 의 `to_frame()` → `FeatureBuilder.transform()` → 모델. 백엔드가 직접 구현할 경우 아래 규칙을 똑같이 따른다.
+- 변환 코드: `fraud_core/serving/predictor.py` 의 `to_frame()` → `FeatureBuilder.transform()` → 모델. 백엔드가 직접 구현할 경우 아래 규칙을 똑같이 따른다.
 
 ## 필수·선택 칸
 | 구분 | 칸 | 규칙 |
@@ -47,14 +47,14 @@
 | 점수 NaN·범위 밖 | `ScoreError("점수가 0~1 범위를 벗어났거나 NaN")` |
 | 버전 폴더와 meta 버전 불일치 | `ScoreError("산출물 버전 불일치 ...")` |
 
-## 샘플 요청 (ml/serving/examples/)
+## 샘플 요청 (pipelines/training/examples/)
 | 파일 | 내용 | 기대 원점수 | 점수 |
 |---|---|---|---|
 | `request_with_identity.json` | 신원 정보 있는 정상 거래 (341칸) | 0.0011193219 | 0점 → 정상 |
 | `request_no_identity.json` | 신원 정보 없는 정상 거래 (227칸, 결측 처리 확인) | 0.0003661218 | 0점 → 정상 |
 | `request_high_risk.json` | 신원 정보 있는 사기 거래 (300칸) | 0.9997110153 | 99점 → 즉시 차단 |
 
-허용 오차 1e-5 (같은 모델·전처리 파일이면 실제 차이 0). 확인: `python ml/serving/example_predict.py --version 1`
+허용 오차 1e-5 (같은 모델·전처리 파일이면 실제 차이 0). 확인: `python pipelines/training/example_predict.py --version 1`
 
 ## 전체 칸 목록 (input_schema.json 요약)
 | 칸 | 타입 |

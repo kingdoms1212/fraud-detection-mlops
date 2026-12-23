@@ -9,9 +9,9 @@
 - DAG 이름은 fraudops_retraining, 태스크는 train_candidate다.
 - [백엔드 인수인계 문서](../../airflow/README-service-retraining.md)
 - [DAG 입력 JSON 예시](../../airflow/service-request.example.json)
-- [서비스 조회·조건 판정·학습 연결 코드](../../airflow/dags/fraudops_retraining_service.py)
+- [서비스 조회·조건 판정·학습 연결 코드](../../pipelines/retraining/service_request.py)
 - [기존 DAG 진입 경로](../../airflow/dags/fraudops_retraining.py)
-- [테스트 코드](../../tests/test_fraudops_retraining_service.py)
+- [테스트 코드](../../tests/pipelines/test_retraining_service.py)
 
 기존 잠정 admin_request 규격은 파일 모의 경로로 유지했다. 백엔드가 확정한 실제 ID와 UTC 기준 시각은 service_request로 받는다. request_id·as_of_time은 백엔드가 결정하고, DAG는 DB에서 정답·출처·입력을 다시 검증한다.
 

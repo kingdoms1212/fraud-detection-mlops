@@ -92,7 +92,7 @@ $env:FRAUDOPS_PG_KEY = [guid]::NewGuid().ToString('N')
 
 1. 팀원 PC에서 LAN 준비 상태 URL을 열어 HTTP 200을 확인합니다.
 2. 프론트에서 로그인 후 세션 확인, 새로고침, 고위험 알림에서 동일 거래 상세 열기, 읽음, 로그아웃을 확인합니다.
-3. [모델 검증 샘플](../ml/docs/input-contract.md#샘플-요청-mlservingexamples)로 정상 2건과 차단 1건을 확인합니다. 실제 v1 응답의 `model_version`, 판정, 발급된 거래 ID를 함께 남깁니다.
+3. [모델 검증 샘플](ml/input-contract.md#샘플-요청-mlservingexamples)로 정상 2건과 차단 1건을 확인합니다. 실제 v1 응답의 `model_version`, 판정, 발급된 거래 ID를 함께 남깁니다.
 
 평가 자료는 `docs/evaluation/`에 남깁니다. 대표 거래의 API 응답과 화면 캡처에 같은 거래 ID, 테스트 환경, 실행 시각, 커밋을 기록합니다.
 

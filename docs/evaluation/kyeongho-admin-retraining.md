@@ -28,7 +28,7 @@
 
 20개는 기존 재학습 테스트 11개와 관리자 요청 테스트 9개의 합계다. 관리자 테스트에는 선택 필터, 입력 규격, 최소 건수 우회 방지, 중복 요청, 입력 충돌, 실패 후 재시도, 동시 잠금, 전부 제외 요청, 승인 미달 결과 보존을 포함했다. 승인 미달 결과 보존 테스트의 학습 함수는 모의 객체를 사용했다. 실제 관리자 경로에서 대규모 후보 학습·등록·배포를 새로 실행한 증빙은 아니다.
 
-[테스트 원본 결과](kyeongho-admin-evidence/unit-tests.txt) · [테스트 코드](../../tests/test_fraudops_retraining_admin.py)
+[테스트 원본 결과](kyeongho-admin-evidence/unit-tests.txt) · [테스트 코드](../../tests/pipelines/test_retraining_admin.py)
 
 ## 재현 방법
 

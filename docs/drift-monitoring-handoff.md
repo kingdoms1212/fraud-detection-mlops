@@ -31,13 +31,15 @@ ON fraudops.predictions TO 'fraudops_airflow'@'localhost';
 | `fraud_labels`의 `transaction_id`, `is_fraud`, `label_source`, `labeled_at` | 조회 성공, 확정 라벨 0건 |
 | 거래 ID로 연결한 `risk_score IS NOT NULL` 행 | 예측 점수 126건, 서로 다른 거래 126건 |
 
-같은 날 18:02 KST에 테스트 Airflow를 재배포하고 `fraudops_drift_monitor` 등록과 수동 실행 성공을 확인했습니다. Run ID와 금액·점수 PSI를 관리자 API와 Airflow 결과에서 대조했습니다. [팀 환경의 감시 실행 증빙](../infrastructure/kubernetes/evidence/backend-team-airflow-feedback-2026-12-21.md#5번--드리프트-감시)
+같은 날 18:02 KST에 테스트 Airflow를 재배포하고 `fraudops_drift_monitor` 등록과 수동 실행 성공을 확인했습니다. Run ID와 금액·점수 PSI를 관리자 API와 Airflow 결과에서 대조했습니다. [팀 환경의 감시 실행 증빙](../deploy/kubernetes/evidence/backend-team-airflow-feedback-2026-12-21.md#5번--드리프트-감시)
 
 ## Airflow 결과와 관리자 API
 
 - DAG ID는 `fraudops_drift_monitor`, 최종 태스크는 `finalize_result`입니다. 태스크가 요약 JSON을 `return_value` XCom으로 반환합니다. 원본 거래·피처 값을 포함하지 않습니다.
 - 백엔드의 `GET /admin/monitoring/drift`는 관리자 권한을 확인하고, 기존 Airflow API 연결을 통해 최근 실행 10개 중 결과가 있는 가장 최신 성공 건을 읽습니다. `latest_run`은 최근 시도의 상태이고, `report_run_id`는 화면에 표시할 결과를 만든 실행입니다. 최신 실행이 실패해도 직전 성공 결과가 있으면 함께 전달합니다. 결과가 없으면 `status: "awaiting_result"`와 `report: null`을 반환합니다.
 - Kubernetes에서는 전용 연결 정보를 담은 비공개 파일로 `deploy-local.py --airflow-api-env <파일>`을 실행하면 백엔드에 환경 설정을 연결합니다. 파일에는 `FRAUDOPS_AIRFLOW_URL`, `FRAUDOPS_AIRFLOW_USERNAME`, `FRAUDOPS_AIRFLOW_PASSWORD`가 필요합니다. 클러스터 안의 Airflow 주소는 `http://fraudops-airflow:8080`입니다. 계정에는 감시 DAG 실행 목록과 XCom 읽기 권한을 부여합니다. 기존 재학습 API도 사용한다면 재학습 DAG의 기존 권한을 함께 유지합니다.
+- 정기 실행은 `FRAUDOPS_DRIFT_SCHEDULE`(예: `0 1 * * 1`)과 고정 기준 기간 `FRAUDOPS_DRIFT_BASELINE_START`·`FRAUDOPS_DRIFT_BASELINE_END`를 함께 넣어야 켜집니다. 기본값은 수동 실행입니다.
+- PSI가 조치 기준(0.25) 이상이면 메일로 알리고, 관리자 화면에서 그 결과를 근거로 재학습을 요청할 수 있습니다. 재학습은 자동으로 시작하지 않습니다.
 
 태스크 반환 형식 예시입니다. 시간과 수치는 계약 설명용입니다.
 

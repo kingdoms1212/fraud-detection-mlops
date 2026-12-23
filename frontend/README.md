@@ -17,7 +17,7 @@
 | 기능 | 내용 | 화면 |
 | --- | --- | --- |
 | **모의 결제** | 71~80점은 이메일 추가 인증, 81점 이상은 즉시 차단. 판정 결과와 응답 시간을 함께 표시하고, 응답이 끊겨 다시 눌러도 한 건으로 처리 | `/payment` |
-| **거래·알림 관리** | 거래 조회, 고위험 알림 확인, 재학습 대상 검토 | `/admin` · `/admin/transactions` · `/admin/alerts` · `/admin/review` |
+| **거래·알림 관리** | 거래 조회, 고위험 알림 확인, 새 패턴·놓친 사기·잘못 막은 정상 거래를 재학습 대상으로 선택, 보류 거래 재판정 | `/admin` · `/admin/transactions` · `/admin/alerts` · `/admin/review` |
 | **모델 교체와 복구** | 교체 조건 5개를 자동으로 평가하고, 통과한 후보를 담당자가 승인하면 자동으로 교체. 문제가 생기면 이전 버전으로 복구하고 이력을 남김 | `/admin/models` |
 | **비용 비교** | 놓친 사기·정상 차단·추가 인증을 비용으로 바꿔 임계값별로 비교 | `/admin/errors` |
 | **드리프트** | 라벨 확정 전의 분포 변화와 확정 후의 재현율을 나눠 표시. 감시 결과를 대시보드에도 요약 | `/admin/drift` |
@@ -28,11 +28,11 @@
 
 | 원칙 | 화면에서 한 것 | 근거 |
 | --- | --- | --- |
-| 숫자는 한 곳에서 | 평가 숫자를 `src/backtestResults.ts` 하나로 모으고, 표·혼동행렬·설명 문장을 모두 여기서 계산 | [17fcbe9](https://github.com/GitJANG961013/fraudops-mlops/commit/17fcbe9) · [1bba371](https://github.com/GitJANG961013/fraudops-mlops/commit/1bba371) |
+| 숫자는 한 곳에서 | 평가 숫자를 `src/shared/evaluation.ts` 하나로 모으고, 표·혼동행렬·설명 문장을 모두 여기서 계산 | [17fcbe9](https://github.com/GitJANG961013/fraudops-mlops/commit/17fcbe9) · [1bba371](https://github.com/GitJANG961013/fraudops-mlops/commit/1bba371) |
 | 실제와 예시를 구분 | 서버 값은 '연결됨', 문서 값은 '예시', 없는 기능은 '미연동', 확인하지 못한 값은 '미확인' | [09c1dab](https://github.com/GitJANG961013/fraudops-mlops/commit/09c1dab) |
 | 성능을 비용으로 | 재현율·정밀도를 놓친 금액과 고객 불편 비용으로 바꿔 임계값을 비교 | `/admin/errors` |
 | 모델 교체는 운영 흐름으로 | 자동 평가, 담당자 승인, 자동 교체, 복구, 이력을 한 화면에서 처리 | [a55afc6](https://github.com/GitJANG961013/fraudops-mlops/commit/a55afc6) · [03b4f01](https://github.com/GitJANG961013/fraudops-mlops/commit/03b4f01) |
-| 같은 결제는 한 번만 | 결과를 받지 못한 결제는 같은 Idempotency-Key로 다시 보내, 새로고침 뒤에도 중복 저장되지 않음 | `src/PaymentCheck.tsx` |
+| 같은 결제는 한 번만 | 결과를 받지 못한 결제는 같은 Idempotency-Key로 다시 보내, 새로고침 뒤에도 중복 저장되지 않음 | `src/features/payment/PaymentCheck.tsx` |
 | 시간 순서 지키기 | 학습·평가 구간을 거래일 일차로 표시하고, 원본 거래를 시간순으로 재생 | `/replay` |
 
 ## 검증 기록
@@ -52,7 +52,7 @@ npm.cmd run dev
 
 http://localhost:5173 으로 엽니다. 빌드는 `npm.cmd run build`입니다.
 
-서버 없이 화면만 보려면 로그인 화면의 '샘플 데이터로 둘러보기'를 누릅니다. 샘플 값은 `ml/serving/examples/`의 예시이며 실제 API 응답이 아닙니다.
+서버 없이 화면만 보려면 로그인 화면의 '샘플 데이터로 둘러보기'를 누릅니다. 샘플 값은 `pipelines/training/examples/`의 예시이며 실제 API 응답이 아닙니다.
 
 ## API 연결과 환경변수
 

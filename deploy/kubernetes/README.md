@@ -61,7 +61,7 @@ Airflow 실행 컨테이너의 `FRAUDOPS_REFERENCE_VERSION=champion`은 새 서�
    ```powershell
    docker build --file deploy/docker/frontend.Dockerfile --tag fraudops-frontend:local .
    docker build --file deploy/docker/airflow-base.Dockerfile --tag fraudops-airflow-base:local .
-   docker build --file deploy/docker/airflow-runtime.Dockerfile --tag fraudops-airflow-kube:local .
+   docker build --file deploy/docker/airflow-runtime.Dockerfile --build-arg CODE_VERSION=$(git rev-parse HEAD) --tag fraudops-airflow-kube:local .
    ```
 
    이미지가 노드에 준비된 경우 `--load-kind-images`를 생략할 수 있다. 재빌드한 이미지를 실행 중인 배포에 적용하려면 이미지를 가져온 뒤 백엔드 Deployment를 롤링 재시작한다.

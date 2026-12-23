@@ -24,7 +24,7 @@
 | 실제 MySQL 거래 4번 | 백엔드가 제공한 12/15 검증용 자료. [당시 상태 JSON](checker/mysql-transaction-4-status.json), [첨부 대조 기록](checker/mysql-transaction-4-receipt.json). 기록 당시에는 신규 사기 300건 기준을 사용했다. |
 | 로컬 LightGBM 등록·재로드 | [등록 로그](mlflow/registry-smoke.txt), [샘플 5건 점수 대조](mlflow/sample-roundtrip.json). 이 로그의 버전 1은 격리 Registry에서 발급된 후보 번호다. |
 | LAN 기준 모델과 Docker 연결 | [Windows 조회](mlflow/windows-recheck-20261217.json), [v1 서빙 파일 대조](mlflow/lan-v1-serving-hashes-20261217.json), [Docker 타임아웃](mlflow/docker-recheck-20261217.json), [CA 경로 재시험](mlflow/backend-settings-recheck-20261217.txt). 공유 후보 등록은 팀 서버에서 실행 대기다. |
-| Docker 이미지 | [Dockerfile](../../../airflow/Dockerfile.retraining), [실행·빌드 안내](../kyeongho-airflow-final-validation.md), [검증 이미지 태그와 tar 해시](mlflow/manifest.json) |
+| Docker 이미지 | [Dockerfile](../../../deploy/docker/airflow-base.Dockerfile), [실행·빌드 안내](../kyeongho-airflow-final-validation.md), [검증 이미지 태그와 tar 해시](mlflow/manifest.json) |
 | 교보재와 초기 분석 | [4가지 모델 비교 PDF·코드](teaching/model-comparison/), [시간별 사기 분포 PNG·PDF·코드](teaching/distribution/), [DAY02 실습](teaching/FraudOps_DAY02_실습.ipynb), [프로젝트 흐름 HTML](teaching/kyeongho-fraudops-day05-20261216.html), [초기 제출·협의 자료](teaching/) |
 
 초기 비교 실습과 교보재는 작성 당시 기준을 설명한다. 실제 운영 합산 기준과 현재 연동 상태는 이 문서와 [합산 기준](../kyeongho-training-fraud-gate.md)을 따른다. 이후 운영 데이터의 독립 평가 결과는 확보 후 별도로 추가한다.

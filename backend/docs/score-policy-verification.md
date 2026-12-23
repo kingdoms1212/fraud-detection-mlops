@@ -8,7 +8,7 @@
 30 passed, 3 warnings in 7.19s
 ```
 
-[백엔드 정책 테스트](../../tests/test_admin_score_policy.py)를 포함해 관리자 세션, 이메일 OTP, 패스키, 재학습·드리프트 조회 API, 모델 전환, 거래 검토 신호 및 SMTP의 기존 테스트를 실행했습니다.
+[백엔드 정책 테스트](../../tests/backend/test_admin_score_policy.py)를 포함해 관리자 세션, 이메일 OTP, 패스키, 재학습·드리프트 조회 API, 모델 전환, 거래 검토 신호 및 SMTP의 기존 테스트를 실행했습니다.
 
 | 항목 | 확인한 결과 |
 | --- | --- |

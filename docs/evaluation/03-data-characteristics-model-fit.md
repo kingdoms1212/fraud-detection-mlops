@@ -1,6 +1,6 @@
 # 모델 선정 리포트: 데이터 특성으로 본 LightGBM·XGBoost 선정 근거 (03)
 
-작성 서정길 · 2026-12-15 · IEEE-CIS 원본으로 직접 측정·실험 · 코드 [`ml/experiments/data_profile/`](../../ml/experiments/data_profile/) · 수치 [`profile.json`](03-data-profile/profile.json), [`ablation.json`](03-data-profile/ablation.json)
+작성 서정길 · 2026-12-15 · IEEE-CIS 원본으로 직접 측정·실험 · 코드 [`ml/experiments/data_profile/`](../../pipelines/training/experiments/data_profile/) · 수치 [`profile.json`](03-data-profile/profile.json), [`ablation.json`](03-data-profile/ablation.json)
 
 > **질문**: LightGBM·XGBoost는 "돌려 보니 점수가 높아서" 고른 것 아닌가? 데이터 특성에 맞춰 골라야 하지 않나?
 >

@@ -73,9 +73,9 @@ run_tune.py는 모델별 설정 8개를 146~161일 AP(시드 42)로 비교하여
 - [데이터 점검·분할·임계값·비용표와 v1 실행 ID](seo-data-model.md)
 - [최초 v1 모델 비교·선정 상세 보고서](01-initial-training-report.md)
 - [재학습 상세 보고서](02-retrain-model-evidence.md) · [PDF](02-retrain-model-evidence.pdf)
-- [전체 모델의 시드별 원본 결과](../../ml/experiments/retrain_evidence/results/results.json)
-- [팀 비교 실행 코드](../../ml/experiments/retrain_evidence/run_exp.py) · [튜닝·평가 코드](../../ml/experiments/retrain_evidence/run_tune.py)
-- [승인 함수](../../ml/training/evaluate.py)
+- [전체 모델의 시드별 원본 결과](../../pipelines/training/experiments/retrain_evidence/results/results.json)
+- [팀 비교 실행 코드](../../pipelines/training/experiments/retrain_evidence/run_exp.py) · [튜닝·평가 코드](../../pipelines/training/experiments/retrain_evidence/run_tune.py)
+- [승인 함수](../../packages/fraud_core/src/fraud_core/evaluation.py)
 - [경호 DAG 실행 결과·Run ID·로그](kyeongho-retraining.md)
 - [경호 재현 명령과 실행 환경](../retraining-candidate.md#합의된-lightgbm-백테스트와-승격-검토)
 

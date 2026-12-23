@@ -1,6 +1,6 @@
 # ML 파트 · 최초 학습(v1) 실행과 데이터 안내
 
-작성 서정길 · 2026-12-17 · 코드: [`ml/`](../ml/) · 상세 실행: [ml/README.md](../ml/README.md)
+작성 서정길 · 2026-12-17 · 코드: [`pipelines/training/`](../pipelines/training/) · 상세 실행: [pipelines/training/README.md](../pipelines/training/README.md)
 
 > 팀 통합용 요약. 원본 데이터와 학습 결과물은 저장소에 없고, 여기에는 받는 위치와 기준값만 적는다.
 
@@ -9,7 +9,7 @@
 cd ml
 py -3.13 -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements/training.txt -e packages/fraud_core
 set RAW_DIR=<원본 CSV 폴더>
 python run_all.py
 ```
@@ -20,7 +20,7 @@ python run_all.py
 | Gold train | 356,216건 (day 1~101), 사기 12,039건, 피처 470개 |
 | Gold valid / sim / final | 88,957 / 86,636 / 58,731건 |
 | LightGBM valid PR-AUC | 0.6663 (ROC-AUC 0.9288). 등록된 v1 기준이며, 다른 PC에서 새로 학습하면 조금 다를 수 있다 (2026-12-21 재실행 0.6659) |
-| 샘플 점수 | 저장소 루트에서 `python ml/serving/example_predict.py --version 1` 세 건 차이 0 |
+| 샘플 점수 | 저장소 루트에서 `python pipelines/training/example_predict.py --version 1` 세 건 차이 0 |
 
 ## 2. 데이터 위치 (저장소 밖)
 | 파일 | 받는 곳 | 비고 |
@@ -33,7 +33,7 @@ Kaggle 은 대회 규칙 동의 후 `kaggle competitions download -c ieee-fraud-
 | 항목 | 값 |
 |---|---|
 | 일차 정의 | `day = TransactionDT // 86400` (Kaggle 기준 시각부터 지난 일수) |
-| 분할 | train 1~101 · valid 102~130 · sim 131~161 · final 162~182 (`ml/config.py` `SPLITS`) |
+| 분할 | train 1~101 · valid 102~130 · sim 131~161 · final 162~182 (`packages/fraud_core/src/fraud_core/config.py` `SPLITS`) |
 | 학습에 쓴 라벨 | train 1~101일, 확정 라벨(`isFraud`)만 356,216건 |
 | 라벨 확정 지연 | 120일 (`LABEL_MATURITY_DAYS`) |
 | v1 라벨 기준일 | **221일차** = 마지막 학습일 101 + 120. 재학습의 "이전 라벨 기준"으로 사용 |
@@ -42,10 +42,10 @@ Kaggle 은 대회 규칙 동의 후 `kaggle competitions download -c ieee-fraud-
 재학습 DAG 의 `FRAUDOPS_NEW_LABELS_AFTER` 는 UTC 시각을 받는다. 일차 ↔ UTC 변환 규칙이 정해지면 221일차를 그 규칙으로 바꿔 설정한다.
 
 ## 4. 환경 셋팅
-- **Python 3.13** 으로 가상환경을 만들고 `pip install -r ml/requirements.txt` 로 고정 버전을 설치한다 (1절 명령).
+- **Python 3.13** 으로 가상환경을 만들고 `pip install -r requirements/training.txt` 로 고정 버전을 설치한다 (1절 명령).
 - 고정 버전: pandas 3.1.2, numpy 2.5.5, pyarrow 26.0.1, scikit-learn 1.10.0, lightgbm 4.7.0, xgboost-cpu 3.4.1, mlflow 3.18.1.
 - `feature_builder.pkl` 은 pickle 이라 pandas 버전이 다르면 백엔드·재학습에서 못 열 수 있다. 다른 버전을 쓰지 않는다.
-- 메모리 8GB 이상. PyTorch MLP 후보까지 비교하려면 `ml/requirements-torch.txt` 를 추가 설치한다 (선택).
+- 메모리 8GB 이상. PyTorch MLP 후보까지 비교하려면 `requirements/torch.txt` 를 추가 설치한다 (선택).
 
 ## 5. 저장소 밖 결과물 (받는 곳)
 | 파일 | 내용 | 받는 곳 |
