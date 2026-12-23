@@ -241,6 +241,7 @@ CREATE USER IF NOT EXISTS 'fraudops_backend'@'localhost' IDENTIFIED BY '직접_�
 | 6 | `013_email_payment_codes.sql` | 이메일 인증번호 |
 | 7 | `014_model_transitions.sql` | 모델 교체 이력 |
 | 8 | `015_score_policies.sql` | 기준 점수 51·71·81 |
+| 9 | `016_decision_indexes.sql` | 대시보드·알림 조회 인덱스 |
 
 `001`, `002`, `004~008`은 원본 CSV를 DB에 넣고 검사하는 파일이라, 결제 기능만 쓸 때는 건너뛰어도 됩니다.
 

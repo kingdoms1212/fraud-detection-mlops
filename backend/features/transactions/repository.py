@@ -1,6 +1,6 @@
 """관리자용 거래 목록과 검토 정보 조회."""
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from backend.core.tables import decisions, fraud_labels, predictions, transaction_review_signals, transactions
 
@@ -9,19 +9,18 @@ MISTAKES = {"missed_fraud": (1, "PROCEED"), "blocked_normal": (0, "BLOCKED")}
 
 
 def has_mistake(kind):
-    """확정 라벨과 최종 판정이 어긋난 거래. 재판정하면 판정이 여러 개라 마지막 것만 본다."""
+    """확정 라벨과 최종 판정이 어긋난 거래. 재판정하면 판정이 여러 개라 뒤에 다른 판정이 없는 것만 본다."""
     is_fraud, status = MISTAKES[kind]
-    other = predictions.alias("other")
-    latest = select(func.max(decisions.c.decision_id)).select_from(
-        decisions.join(other, decisions.c.prediction_id == other.c.prediction_id)
-    ).where(other.c.transaction_id == transactions.c.transaction_id).correlate(transactions).scalar_subquery()
-    final = decisions.alias("final")
-    return (
-        select(fraud_labels.c.transaction_id).where(
-            fraud_labels.c.transaction_id == transactions.c.transaction_id,
-            fraud_labels.c.is_fraud == is_fraud, fraud_labels.c.labeled_at.is_not(None)).exists()
-        & select(final.c.decision_id).where(final.c.decision_id == latest,
-                                            final.c.response_status == status).exists()
+    later, later_prediction = decisions.alias("later"), predictions.alias("later_prediction")
+    has_later = select(later.c.decision_id).select_from(
+        later.join(later_prediction, later.c.prediction_id == later_prediction.c.prediction_id)
+    ).where(later_prediction.c.transaction_id == predictions.c.transaction_id,
+            later.c.decision_id > decisions.c.decision_id).correlate(predictions, decisions).exists()
+    return transactions.c.transaction_id.in_(
+        select(predictions.c.transaction_id).select_from(decisions.join(predictions).join(
+            fraud_labels, fraud_labels.c.transaction_id == predictions.c.transaction_id))
+        .where(decisions.c.response_status == status, fraud_labels.c.is_fraud == is_fraud,
+               fraud_labels.c.labeled_at.is_not(None), ~has_later)
     )
 
 

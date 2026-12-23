@@ -22,6 +22,7 @@
 15. [`013_email_payment_codes.sql`](013_email_payment_codes.sql): 결제 이메일 인증번호의 다이제스트와 오입력 횟수를 저장합니다.
 16. [`014_model_transitions.sql`](014_model_transitions.sql): 관리자 모델 승격·복구 요청과 처리 상태를 기록합니다.
 17. [`015_score_policies.sql`](015_score_policies.sql): 결제 임계값의 변경 이력을 저장하고 초기값 51·71·81점을 등록합니다. **새 백엔드를 배포하기 전에** 대상 DB에 적용합니다.
+18. [`016_decision_indexes.sql`](016_decision_indexes.sql): 판정 시각과 대응 상태 인덱스를 추가합니다. 거래 20만 건을 넣은 로컬 MySQL 8.0에서 대시보드 조회는 327ms에서 58ms로, 알림 목록은 116ms에서 6ms로 줄었습니다(학습을 함께 돌리던 4코어 서버, 5회 중앙값). 한 번만 실행합니다.
 
 `015` 적용 후 FastAPI 계정에 `fraudops.score_policies`의 `SELECT`, `INSERT`를, Airflow 계정에 `SELECT`를 부여합니다. 백엔드 교체 전에 각 서비스가 실제 사용하는 계정으로 최신 정책 행을 조회해 확인합니다. [Kubernetes 배포 순서](../deploy/kubernetes/README.md#시작) · [정책 API 계약](../backend/docs/score-policy.md)
 
