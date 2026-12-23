@@ -2,8 +2,11 @@ import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Page, Transaction, type Api } from '../../shared/api';
 import { Heading } from '../../shared/ui/Heading';
-import type { ReviewSelection } from './review';
+import { LISTS, type ListKind, type ReviewSelection } from './review';
 import { TransactionTable } from './TransactionTable';
+
+const REVIEW_LISTS: ListKind[] = ['pattern', 'missed', 'blocked'];
+const ALL_LISTS: ListKind[] = ['all', 'pattern'];
 
 export function Transactions({
   demo,
@@ -24,7 +27,8 @@ export function Transactions({
     [next, setNext] = useState<number | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [review, setReview] = useState(reviewMode);
+    [kind, setKind] = useState<ListKind>(reviewMode ? 'pattern' : 'all');
+  const query = LISTS[kind].query;
   const load = useCallback(
     async (before?: number) => {
       setBusy(true);
@@ -32,7 +36,7 @@ export function Transactions({
       if (!before) setItems([]);
       try {
         const result = await api<Page<Transaction>>(
-          `/admin/transactions?limit=25${before ? `&before_id=${before}` : ''}${review ? '&review_only=true' : ''}`,
+          `/admin/transactions?limit=25${before ? `&before_id=${before}` : ''}${query}`,
         );
         setItems((old) =>
           before ? [...new Map([...old, ...result.items].map((t) => [t.transaction_id, t])).values()] : result.items,
@@ -44,7 +48,7 @@ export function Transactions({
         setBusy(false);
       }
     },
-    [api, review],
+    [api, query],
   );
   useEffect(() => {
     if (!demo) void load();
@@ -56,7 +60,7 @@ export function Transactions({
     if (demo || items.length > 25) return;
     const t = setInterval(async () => {
       try {
-        const r = await api<Page<Transaction>>(`/admin/transactions?limit=25${review ? '&review_only=true' : ''}`);
+        const r = await api<Page<Transaction>>(`/admin/transactions?limit=25${query}`);
         setItems(r.items);
         setNext(r.next_before_id);
         setPolled(new Date());
@@ -65,7 +69,7 @@ export function Transactions({
       }
     }, 20000);
     return () => clearInterval(t);
-  }, [demo, api, review, items.length]);
+  }, [demo, api, query, items.length]);
   return (
     <>
       {!compact && (
@@ -73,7 +77,7 @@ export function Transactions({
           title={reviewMode ? '재학습 검토' : '거래 내역'}
           subtitle={
             (reviewMode
-              ? '처음 보는 값이 들어온 거래를 확인하고 재학습 대상으로 고릅니다.'
+              ? '처음 보는 값이 들어온 거래와 판정이 틀린 거래를 확인하고 재학습 대상으로 고릅니다.'
               : '서버의 최신 거래 판정과 인증 상태를 확인하세요.') +
             (demo
               ? ''
@@ -88,15 +92,14 @@ export function Transactions({
           </button>
         </Heading>
       )}
-      {!compact && !demo && !reviewMode && (
+      {!compact && !demo && (
         <div className="tabs">
-          <button className={!review ? 'active' : ''} onClick={() => setReview(false)}>
-            전체 거래
-          </button>
-          <button className={review ? 'active' : ''} onClick={() => setReview(true)}>
-            새 패턴 검토 대상
-          </button>
-          <small>{review ? '처음 보는 값이 들어온 거래 · 결제 판정과 별도' : ''}</small>
+          {(reviewMode ? REVIEW_LISTS : ALL_LISTS).map((name) => (
+            <button key={name} className={kind === name ? 'active' : ''} onClick={() => setKind(name)}>
+              {LISTS[name].label}
+            </button>
+          ))}
+          <small>{LISTS[kind].note}</small>
         </div>
       )}
       {error && (
@@ -109,7 +112,7 @@ export function Transactions({
         <div className="empty">거래 불러오는 중…</div>
       ) : (
         <div className={compact ? '' : 'panel'}>
-          <TransactionTable items={demo ? samples : items} review={review && !demo} selection={selection} />
+          <TransactionTable items={demo ? samples : items} review={kind !== 'all' && !demo} selection={selection} />
         </div>
       )}
       {next !== null && !demo && (

@@ -2158,6 +2158,26 @@
        }
       },
       {
+       "in": "query",
+       "name": "mistake",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "enum": [
+           "missed_fraud",
+           "blocked_normal"
+          ],
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Mistake"
+       }
+      },
+      {
        "in": "header",
        "name": "x-api-key",
        "required": false,

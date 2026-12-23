@@ -3,6 +3,19 @@ import { Transaction } from '../../shared/api';
 /** 재학습 검토 화면에서 고른 거래 */
 export type ReviewSelection = { ids: number[]; toggle: (id: number) => void };
 
+/** 목록 종류별 조회 조건과 안내 문구 */
+export type ListKind = 'all' | 'pattern' | 'missed' | 'blocked';
+export const LISTS: Record<ListKind, { label: string; query: string; note: string }> = {
+  all: { label: '전체 거래', query: '', note: '' },
+  pattern: {
+    label: '새 패턴 검토 대상',
+    query: '&review_only=true',
+    note: '처음 보는 값이 들어온 거래 · 결제 판정과 별도',
+  },
+  missed: { label: '놓친 사기', query: '&mistake=missed_fraud', note: '정상으로 진행했지만 사기로 확정된 거래' },
+  blocked: { label: '잘못 막은 정상', query: '&mistake=blocked_normal', note: '차단했지만 정상으로 확정된 거래' },
+};
+
 /** 새 패턴 검토 이유 코드를 화면 문구로 바꿈 / Turn a review reason code into display text */
 const REVIEW_FIELDS: Record<string, string> = {
   id_31: '브라우저',

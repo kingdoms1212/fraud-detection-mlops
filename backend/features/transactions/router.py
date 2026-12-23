@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
@@ -27,15 +27,17 @@ def build_router(database, payments, flow, admin) -> APIRouter:
         limit: Annotated[int, Query(ge=1, le=100)] = 25,
         before_id: int | None = None,
         review_only: bool = False,
+        mistake: Literal["missed_fraud", "blocked_normal"] | None = None,
     ):
+        with_review = review_only or mistake is not None
         with database.engine.connect() as db:
-            ids = repository.list_ids(db, limit, before_id, review_only=review_only)
-            reviews = repository.review_details(db, ids) if review_only else {}
+            ids = repository.list_ids(db, limit, before_id, review_only=review_only, mistake=mistake)
+            reviews = repository.review_details(db, ids) if with_review else {}
         snapshots = flow.get_many(ids)
         return {
             "items": [
                 {**serialize_payment(tx_id, snapshots[tx_id], show_challenge=False),
-                 **(serialize_review(reviews.get(tx_id)) if review_only else {})}
+                 **(serialize_review(reviews.get(tx_id)) if with_review else {})}
                 for tx_id in ids
             ],
             "next_before_id": ids[-1] if len(ids) == limit else None,

@@ -7,11 +7,11 @@ from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event, func, select
+from sqlalchemy import create_engine, event, func, insert, select
 from sqlalchemy.pool import StaticPool
 
 from backend.core.database import Database
-from backend.core.tables import predictions, schema
+from backend.core.tables import fraud_labels, predictions, schema
 from backend.features.scoring.scorer import MLflowScorer, Score
 from backend.main import create_app
 
@@ -151,3 +151,31 @@ def test_list_still_applies_expired_authentication(shop):
     listed = shop.get("/admin/transactions", headers=ADMIN).json()["items"][0]
     assert listed["status"] == "AUTH_RETRY_AVAILABLE"
     assert listed == shop.get(f"/admin/transactions/{tx}", headers=ADMIN).json()
+
+
+def test_confirmed_mistakes_can_be_listed_for_retraining(shop):
+    paid = {name: pay(shop, name, value)["transaction_id"] for name, value in
+            (("missed", "0.1"), ("normal", "0.1"), ("wrong_block", "0.9"), ("caught", "0.9"), ("unlabelled", "0.1"))}
+    labels = {"missed": 1, "normal": 0, "wrong_block": 0, "caught": 1}
+    with shop.engine.begin() as db:
+        db.execute(insert(fraud_labels), [
+            {"transaction_id": paid[name], "is_fraud": value, "labeled_at": shop.now[0]} for name, value in labels.items()])
+
+    def listed(kind):
+        response = shop.get(f"/admin/transactions?mistake={kind}", headers=ADMIN)
+        return [(item["transaction_id"], item["is_fraud"]) for item in response.json()["items"]]
+
+    assert listed("missed_fraud") == [(paid["missed"], True)]
+    assert listed("blocked_normal") == [(paid["wrong_block"], False)]
+    assert shop.get("/admin/transactions?mistake=other", headers=ADMIN).status_code == 422
+
+
+def test_rejudged_payment_is_a_mistake_only_by_its_last_decision(shop):
+    held = pay(shop, "held", failure="MODEL_BUSY")["transaction_id"]
+    with shop.engine.begin() as db:
+        db.execute(insert(fraud_labels).values(transaction_id=held, is_fraud=1, labeled_at=shop.now[0]))
+    path = "/admin/transactions?mistake=missed_fraud"
+    assert shop.get(path, headers=ADMIN).json()["items"] == []
+    score_with(shop, "0.1")
+    assert shop.post(f"/admin/transactions/{held}/rejudge", headers=ADMIN).json()["status"] == "PROCEED"
+    assert [item["transaction_id"] for item in shop.get(path, headers=ADMIN).json()["items"]] == [held]
