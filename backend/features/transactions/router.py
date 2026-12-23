@@ -19,7 +19,7 @@ def serialize_review(row):
     }
 
 
-def build_router(database, flow, admin) -> APIRouter:
+def build_router(database, payments, flow, admin) -> APIRouter:
     router = APIRouter(prefix="/admin/transactions", dependencies=[admin])
 
     @router.get("")
@@ -31,9 +31,10 @@ def build_router(database, flow, admin) -> APIRouter:
         with database.engine.connect() as db:
             ids = repository.list_ids(db, limit, before_id, review_only=review_only)
             reviews = repository.review_details(db, ids) if review_only else {}
+        snapshots = flow.get_many(ids)
         return {
             "items": [
-                {**serialize_payment(tx_id, flow.get(tx_id, as_admin=True), show_challenge=False),
+                {**serialize_payment(tx_id, snapshots[tx_id], show_challenge=False),
                  **(serialize_review(reviews.get(tx_id)) if review_only else {})}
                 for tx_id in ids
             ],
@@ -48,5 +49,9 @@ def build_router(database, flow, admin) -> APIRouter:
         with database.engine.connect() as db:
             review = repository.review_details(db, [transaction_id]).get(transaction_id)
         return {**payload, **serialize_review(review)}
+
+    @router.post("/{transaction_id}/rejudge")
+    def rejudge_held_transaction(transaction_id: int):
+        return serialize_payment(transaction_id, payments.rejudge(transaction_id, by_admin=True), show_challenge=False)
 
     return router

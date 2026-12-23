@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # 기능 → 불러 써도 되는 다른 기능
 FEATURE_USES = {
-    "payments": {"policy"},
+    "payments": {"policy", "scoring"},
     "transactions": {"payments"},
     "dashboard": {"alerts"},
     "retraining": {"transactions"},

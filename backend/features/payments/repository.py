@@ -28,25 +28,36 @@ def missing_payment():
     return NotFound("Transaction or challenge not found")
 
 
+def snapshots(db, transaction_ids):
+    """거래별 최신 판정 상태. 거래 수와 상관없이 쿼리 4개로 읽는다."""
+    if not transaction_ids:
+        return {}
+    rows = db.execute(select(predictions).where(predictions.c.transaction_id.in_(transaction_ids))
+                      .order_by(predictions.c.prediction_id)).mappings()
+    latest = {row.transaction_id: row for row in rows}  # 재판정하면 예측이 여러 개라 마지막 것을 쓴다
+    prediction_ids = [row.prediction_id for row in latest.values()]
+    rows = db.execute(select(decisions).where(decisions.c.prediction_id.in_(prediction_ids))
+                      .order_by(decisions.c.decision_id)).mappings()
+    decision = {row.prediction_id: row for row in rows}
+    attempts = {prediction_id: [] for prediction_id in prediction_ids}
+    for row in db.execute(select(challenges).where(challenges.c.prediction_id.in_(prediction_ids))
+                          .order_by(challenges.c.attempt)).mappings():
+        attempts[row.prediction_id].append(row)
+    owners = {row.transaction_id: row for row in db.execute(
+        select(passkey_transactions).where(passkey_transactions.c.transaction_id.in_(transaction_ids))
+    ).mappings()}
+    return {
+        transaction_id: PaymentSnapshot(prediction, decision[prediction.prediction_id],
+                                        attempts[prediction.prediction_id], owners.get(transaction_id))
+        for transaction_id, prediction in latest.items()
+    }
+
+
 def snapshot(db, transaction_id):
-    prediction = db.execute(
-        select(predictions).where(predictions.c.transaction_id == transaction_id)
-        .order_by(predictions.c.prediction_id.desc()).limit(1)
-    ).mappings().one_or_none()
-    if prediction is None:
+    current = snapshots(db, [transaction_id]).get(transaction_id)
+    if current is None:
         raise missing_payment()
-    decision = db.execute(
-        select(decisions).where(decisions.c.prediction_id == prediction.prediction_id)
-        .order_by(decisions.c.decision_id.desc()).limit(1)
-    ).mappings().one()
-    attempts = db.execute(
-        select(challenges).where(challenges.c.prediction_id == prediction.prediction_id)
-        .order_by(challenges.c.attempt)
-    ).mappings().all()
-    owner = db.execute(
-        select(passkey_transactions).where(passkey_transactions.c.transaction_id == transaction_id)
-    ).mappings().one_or_none()
-    return PaymentSnapshot(prediction, decision, attempts, owner)
+    return current
 
 
 def lock(db, transaction_id, account_id=None, *, as_admin=False):
@@ -73,6 +84,16 @@ def find(db, key, payload):
     return row.transaction_id
 
 
+def payload(db, transaction_id):
+    row = db.execute(select(transactions).where(transactions.c.transaction_id == transaction_id)).mappings().one()
+    return row.amount, row.currency, row.model_features
+
+
+def has_review_signal(db, transaction_id):
+    return db.execute(select(transaction_review_signals.c.transaction_id)
+                      .where(transaction_review_signals.c.transaction_id == transaction_id)).first() is not None
+
+
 def add_transaction(db, key, payload):
     amount, currency, features = payload
     return db.execute(insert(transactions).values(
@@ -85,7 +106,7 @@ def add_prediction(db, transaction_id, score, now):
         transaction_id=transaction_id, risk_score=score.value, model_version=score.version,
         prediction_status=score.reason,
     )).inserted_primary_key[0]
-    if score.review_reasons:
+    if score.review_reasons and not has_review_signal(db, transaction_id):
         db.execute(insert(transaction_review_signals).values(
             transaction_id=transaction_id, model_version=score.version,
             reasons=list(score.review_reasons), detected_at=now,

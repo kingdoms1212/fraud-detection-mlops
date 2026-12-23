@@ -14,6 +14,7 @@ class Settings:
     mlflow_tracking_uri: str
     model_artifacts: Path
     model_timeout: float
+    model_max_waiting: int
     model_rollout_enabled: bool
 
     @classmethod
@@ -27,5 +28,6 @@ class Settings:
             mlflow_tracking_uri=os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"),
             model_artifacts=Path(os.getenv("FRAUDOPS_MODEL_ARTIFACTS", "pipelines/training/artifacts/models")),
             model_timeout=float(os.getenv("FRAUDOPS_MODEL_TIMEOUT_SECONDS", "3")),
+            model_max_waiting=int(os.getenv("FRAUDOPS_MODEL_MAX_WAITING", "20")),
             model_rollout_enabled=os.getenv("FRAUDOPS_MODEL_ROLLOUT_ENABLED") == "1",
         )

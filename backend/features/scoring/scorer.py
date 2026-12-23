@@ -38,9 +38,11 @@ class DemoScorer:
 
 
 class MLflowScorer:
-    def __init__(self, tracking_uri, artifact_dir, timeout=3, *, pinned_version=None, model_uri=None):
+    def __init__(self, tracking_uri, artifact_dir, timeout=3, *, max_waiting=20, pinned_version=None, model_uri=None):
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("Model timeout must be a positive number of seconds")
+        if max_waiting < 0:
+            raise ValueError("Model queue length must not be negative")
         self.tracking_uri = tracking_uri
         self.artifact_dir = artifact_dir
         self.model_uri = model_uri
@@ -48,8 +50,9 @@ class MLflowScorer:
         self.timeout = timeout
         self.version = "unresolved"
         self.predictor = None
+        # 전처리가 파이썬 연산이라 스레드를 늘리면 오히려 느려진다(실측). 하나씩 처리하고 나머지는 줄을 세운다
         self.worker = ThreadPoolExecutor(max_workers=1)
-        self.slot = BoundedSemaphore(1)
+        self.slots = BoundedSemaphore(1 + max_waiting)
         self.registry_worker = ThreadPoolExecutor(max_workers=1)
         self.registry_lock = Lock()
         self.registry_lookup = None
@@ -153,17 +156,18 @@ class MLflowScorer:
     def score(self, amount, features, *, currency="USD"):
         if currency != "USD":
             return Score(None, self.version, "MODEL_CURRENCY_UNSUPPORTED")
-        if not self.slot.acquire(blocking=False):
+        if not self.slots.acquire(blocking=False):
             return Score(None, self.version, "MODEL_BUSY")
         try:
             future = self.worker.submit(self._predict, amount, features)
         except RuntimeError:
-            self.slot.release()
+            self.slots.release()
             return Score(None, self.version, "MODEL_UNAVAILABLE")
-        future.add_done_callback(lambda _: self.slot.release())
+        future.add_done_callback(lambda _: self.slots.release())
         try:
             return future.result(timeout=self.timeout)
         except TimeoutError:
+            future.cancel()  # 아직 줄에 있으면 뒤 요청의 시간을 쓰지 않게 뺀다
             return Score(None, self.version, "PREDICTION_TIMEOUT")
         except Exception as error:
             LOGGER.warning("prediction_unavailable version=%s error_type=%s", self.version, type(error).__name__)

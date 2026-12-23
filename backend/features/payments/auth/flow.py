@@ -42,6 +42,17 @@ class PaymentAuthFlow:
         with self.database.engine.begin() as db:
             return self.lock_current(db, transaction_id, account_id, as_admin=as_admin)
 
+    def get_many(self, transaction_ids):
+        """관리자 목록용. 잠그지 않고 한 번에 읽고, 만료를 반영해야 하는 거래만 하나씩 잠가 갱신한다."""
+        with self.database.engine.connect() as db:
+            current = repository.snapshots(db, transaction_ids)
+        now = self.clock()
+        for transaction_id, snapshot in current.items():
+            change = auth_state.expiry(snapshot.decision.response_status, snapshot.attempts, now)
+            if change is not None and (change.close_challenge or change.changed):
+                current[transaction_id] = self.get(transaction_id, as_admin=True)
+        return current
+
     def retry(self, transaction_id, account_id=None):
         with self.database.engine.begin() as db:
             return self.start_retry(db, transaction_id, self.lock_current(db, transaction_id, account_id))

@@ -58,6 +58,10 @@ def build_router(service: PaymentService, flow: PaymentAuthFlow, *, email_otp: E
     def status(transaction_id: int, account_id: Annotated[str | None, Depends(payment_account)]):
         return respond(transaction_id, flow.get(transaction_id, account_id))
 
+    @router.post("/transactions/{transaction_id}/rejudge", dependencies=[pg])
+    def rejudge(transaction_id: int, account_id: Annotated[str | None, Depends(payment_account)]):
+        return respond(transaction_id, service.rejudge(transaction_id, account_id))
+
     @router.post("/transactions/{transaction_id}/pass/retry", dependencies=[pg])
     def retry_pass(transaction_id: int):
         require_pass_mock()

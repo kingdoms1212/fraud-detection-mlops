@@ -2195,6 +2195,57 @@
      }
     }
    },
+   "/admin/transactions/{transaction_id}/rejudge": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
    "/demo/pass/{transaction_id}/{challenge_id}": {
     "post": {
      "parameters": [
@@ -2984,6 +3035,73 @@
       },
       "required": true
      },
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       },
+       "description": "Successful Response"
+      },
+      "422": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/HTTPValidationError"
+         }
+        }
+       },
+       "description": "Validation Error"
+      }
+     }
+    }
+   },
+   "/transactions/{transaction_id}/rejudge": {
+    "post": {
+     "parameters": [
+      {
+       "in": "path",
+       "name": "transaction_id",
+       "required": true,
+       "schema": {
+        "title": "Transaction Id",
+        "type": "integer"
+       }
+      },
+      {
+       "in": "header",
+       "name": "x-api-key",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "X-Api-Key"
+       }
+      },
+      {
+       "in": "header",
+       "name": "authorization",
+       "required": false,
+       "schema": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Authorization"
+       }
+      }
+     ],
      "responses": {
       "200": {
        "content": {

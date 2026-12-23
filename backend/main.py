@@ -30,7 +30,8 @@ from backend.features.transactions import router as transactions
 def build_scorer(settings):
     if settings.demo_scorer:
         return DemoScorer()
-    return MLflowScorer(settings.mlflow_tracking_uri, settings.model_artifacts, timeout=settings.model_timeout)
+    return MLflowScorer(settings.mlflow_tracking_uri, settings.model_artifacts, timeout=settings.model_timeout,
+                        max_waiting=settings.model_max_waiting)
 
 
 def create_app(*, database=None, scorer=None, admin_sessions=None, airflow=None):
@@ -39,6 +40,7 @@ def create_app(*, database=None, scorer=None, admin_sessions=None, airflow=None)
     airflow = airflow if airflow is not None else AirflowRetraining()
     scorer = scorer if scorer is not None else build_scorer(settings)
     flow = PaymentAuthFlow(database)
+    payment_service = PaymentService(database, scorer, flow)
     passkeys = Passkeys.from_env(flow) if settings.auth_method == "PASSKEY" else None
     email_otp = EmailOTP(flow) if settings.auth_method == "EMAIL_OTP" else None
 
@@ -72,13 +74,13 @@ def create_app(*, database=None, scorer=None, admin_sessions=None, airflow=None)
 
     for router in (
         health.build_router(database, settings.auth_method, require_current_policy),
-        payments.build_router(PaymentService(database, scorer, flow), flow, email_otp=email_otp, passkeys=passkeys),
+        payments.build_router(payment_service, flow, email_otp=email_otp, passkeys=passkeys),
         policy.build_router(database, policy_admin),
         retraining.build_router(database, airflow, admin),
         scoring.build_router(scorer, admin),
         model_rollout.build_router(database, admin, admin_sessions,
                                    enabled=settings.model_rollout_enabled and admin_sessions is not None),
-        transactions.build_router(database, flow, admin),
+        transactions.build_router(database, payment_service, flow, admin),
         alerts.build_router(database, admin),
         dashboard.build_router(database, admin),
     ):
